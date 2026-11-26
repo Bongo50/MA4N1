@@ -37,7 +37,7 @@ instance
   {p : ℕ}
   (hp : Nat.Prime p)
   : CoeSort (PSubgroup p hp G) (Subgroup G) where
-  coe H := H.toSubgroup
+    coe H := H.toSubgroup
 
 
 
@@ -54,7 +54,7 @@ instance
   {p : ℕ}
   (hp : Nat.Prime p)
   : CoeSort (SylowPSubgroup p hp G) (Subgroup G) where
-  coe P := P.toSubgroup
+    coe P := P.toSubgroup
 
 
 
