@@ -12,8 +12,8 @@ import Mathlib.Data.Nat.Prime.Defs
 
 Lemmas required to prove Sylow's Theorems.
 -/
-namespace Sylow
-assert_not_exists Sylow
+namespace MA4N1
+assert_not_exists MA4N1
 
 /-  Proposition 2.16 i) in the MA3K4 notes-/
 theorem action_quotient_isomorphic_to_range
@@ -57,7 +57,8 @@ theorem orbit_stabiliser
 theorem orbit_eq_or_disjoint
     (G X : Type*) [Finite G] [Group G] [MulAction G X]
     (x y : X) :
-    (MulAction.orbit G x = MulAction.orbit G y) ∨ Disjoint (MulAction.orbit G x) (MulAction.orbit G y) := by
+    (MulAction.orbit G x = MulAction.orbit G y) ∨
+        Disjoint (MulAction.orbit G x) (MulAction.orbit G y) := by
     sorry
 
 /-  Corollary 2.22 ii) in the MA3K4 notes-/
@@ -90,7 +91,8 @@ theorem choose_prime_pow_mul_modEq
     sorry
 
 /-  Proposition 3.6
-    For a finite group `G`, a subgoup `H`, and a Sylow `p`-subgroup of `G`, we find that for some `g∈G` we have `H∩gPg^{-1}` is a Sylow `p`-subgroup of `H`-/
+    For a finite group `G`, a subgoup `H`, and a Sylow `p`-subgroup of `G`,
+    we find that for some `g∈G` we have `H∩gPg^{-1}` is a Sylow `p`-subgroup of `H`-/
 theorem exists_sylow_subgroup_eq_comap_conj
     (p : ℕ)
     (hp : Nat.Prime p)
@@ -110,4 +112,4 @@ theorem syl_p_G_finite
     Set.encard (syl p hp G) ≠ ⊤ := by
     sorry
 
-end Sylow
+end MA4N1

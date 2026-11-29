@@ -15,8 +15,8 @@ import Mathlib.Data.Nat.Prime.Defs
 
 Corollaries proved using Sylow's Theorems
 -/
-namespace Sylow
-assert_not_exists Sylow
+namespace MA4N1
+assert_not_exists MA4N1
 
 /-  Corollary 3.8 i) in the MA3K4 notes-/
 theorem card_syl_p_G_equals_index_N_G_P_in_G
@@ -48,7 +48,7 @@ theorem sylow_subgroup_normal_iff_card_syl_p_G_eq_1
 
 def F
   (p : ℕ)
-  (hp : Nat.Prime p)
+  (_hp : Nat.Prime p)
   (G : Type*) [Finite G] [Group G] :
   Set G := {g | g ≠ 1 ∧ ∃ n : ℕ, orderOf g = p ^ n}
 
@@ -95,4 +95,4 @@ theorem card_f_eq_syl_p_G_mult_p_minus_one_if_maxPDivisor_eq_p
   Set.ncard (F p hp G) = (Set.ncard (syl p hp G)) * (p - 1) := by
   sorry
 
-end Sylow
+end MA4N1
