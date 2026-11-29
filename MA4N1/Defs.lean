@@ -67,20 +67,19 @@ def syl
   (G : Type*) [Finite G] [Group G] :
   Set (SylowPSubgroup p hp G) :=  Set.univ
 
+section
+
+variable (p : ℕ)
+variable (hp : Nat.Prime p)
+variable (G : Type*) [Finite G] [Group G]
 
 /-  Showing that our definition of a `p`-subgroup is equivalent to the Mathlib one-/
 theorem IsPGroup_if_PSubgroup
-  (p : ℕ)
-  (hp : Nat.Prime p)
-  (G : Type*) [Finite G] [Group G]
   (P : PSubgroup p hp G) :
   IsPGroup p P := by
   sorry
 
 theorem PSubgroup_if_IsPGroup
-  (p : ℕ)
-  (hp : Nat.Prime p)
-  (G : Type*) [Finite G] [Group G]
   (H : Subgroup G)
   (hq : IsPGroup p H) :
   ∃ (n : ℕ), Nat.card H = p ^ n := by
@@ -88,23 +87,17 @@ theorem PSubgroup_if_IsPGroup
 
 /-  Showing that our definition of a Sylow `p`-subgroup is equivalent to the Mathlib one-/
 theorem SylowPSubgroup_if_Sylow
-  (p : ℕ)
-  (hp : Nat.Prime p)
-  (G : Type*) [Finite G] [Group G]
   (S : Sylow p G) :
   Nat.card S = maxPDivisor p hp G := by
   sorry
 
 theorem Sylow_is_SylowPSubgroup
-  (p : ℕ)
-  (hp : Nat.Prime p)
-  (G : Type*) [Finite G] [Group G]
   (S : SylowPSubgroup p hp G) :
   Maximal
     (fun Q : Subgroup G => IsPGroup p Q)
     S.toSubgroup := by
   sorry
 
-
+end
 
 end MA4N1
