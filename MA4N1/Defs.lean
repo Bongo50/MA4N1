@@ -58,7 +58,7 @@ instance
 
 
 
-/-- For a group `G` and a prime `p`, `syl p G` is the set of all Sylow `p`-subgroups of `G` -/
+/-- For a group `G` and a prime `p`, `syl p hp G` is the set of all Sylow `p`-subgroups of `G` -/
 def syl
   (p : ℕ)
   (hp : Nat.Prime p)
