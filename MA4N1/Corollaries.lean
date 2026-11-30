@@ -7,6 +7,7 @@ import MA4N1.Sylow4
 import Mathlib.Algebra.Group.Subgroup.Defs
 import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.Group.Subgroup.Basic
+import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.OrderOfElement
@@ -106,7 +107,7 @@ theorem cauchy_theorem
   (p : ℕ)
   (hp : Nat.Prime p)
   (G : Type*) [Group G] [Finite G]
-  (horder: p ∣ Nat.card G) :
+  (horder : p ∣ Nat.card G) :
   ∃ g : G, orderOf g = p := by
   sorry
 
