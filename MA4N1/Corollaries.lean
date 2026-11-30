@@ -87,6 +87,8 @@ end
 theorem groups_of_order_pq_are_cyclic
   (p q : ℕ)
   (hprime : Nat.Prime p ∧ Nat.Prime q)
+  (horder : p < q)
+  (hdiv : ¬ (p ∣ (q-1)))
   (G : Type*) [Finite G] [Group G]
   (horder : Nat.card G = p * q) :
   IsCyclic G := by
@@ -97,6 +99,15 @@ theorem wilson_theorem
   (p : ℕ)
   (hp : Nat.Prime p) :
   Nat.ModEq p (Nat.factorial (p-1)) 1 := by
+  sorry
+
+/-  Corollary of Sylow - all groups have an element of prime order-/
+theorem cauchy_theorem
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  (G : Type*) [Group G] [Finite G]
+  (horder: p ∣ Nat.card G) :
+  ∃ g : G, orderOf g = p := by
   sorry
 
 /-  The following are explicit examples of "Sylow's Game", which involves proving that groups of a
