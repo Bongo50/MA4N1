@@ -13,7 +13,6 @@ import Mathlib.Data.Nat.Prime.Defs
 Lemmas required to prove Sylow's Theorems.
 -/
 namespace MA4N1
-assert_not_exists MA4N1
 
 section
 

@@ -15,8 +15,6 @@ All definitions are specialized to finite groups.
 
 namespace MA4N1
 
-assert_not_exists MA4N1
-
 /-- For a group `G` and a prime `p`, the value of `|G|_p` -/
 noncomputable def maxPDivisor
   (p : ℕ)
