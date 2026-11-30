@@ -1,0 +1,47 @@
+import MA4N1.Lemmas
+import Mathlib.GroupTheory.PGroup
+import Mathlib.GroupTheory.Sylow
+
+/-!
+# Consistency checks
+
+Some consistency checks between our definitions and those in Mathlib.
+-/
+
+namespace MA4N1_consistency
+
+section
+
+variable (p : ℕ)
+variable (hp : Nat.Prime p)
+variable (G : Type*) [Finite G] [Group G]
+
+/-  Showing that our definition of a `p`-subgroup is equivalent to the Mathlib one-/
+theorem IsPGroup_if_PSubgroup
+  (P : MA4N1.PSubgroup p hp G) :
+  IsPGroup p P := by
+  sorry
+
+theorem PSubgroup_if_IsPGroup
+  (H : Subgroup G)
+  (hq : IsPGroup p H) :
+  ∃ (n : ℕ), Nat.card H = p ^ n
+  := by
+  sorry
+
+/-  Showing that our definition of a Sylow `p`-subgroup is equivalent to the Mathlib one-/
+theorem Sylow_if_SylowPSubgroup
+  (S : MA4N1.SylowPSubgroup p hp G) :
+  Maximal
+    (fun Q : Subgroup G => IsPGroup p Q)
+    S.toSubgroup := by
+  sorry
+
+theorem SylowPSubgroup_if_Sylow
+  (S : Sylow p G) :
+  Nat.card S = MA4N1.maxPDivisor p hp G := by
+  sorry
+
+end
+
+end MA4N1_consistency

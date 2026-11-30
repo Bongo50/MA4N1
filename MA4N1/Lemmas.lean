@@ -13,7 +13,6 @@ import Mathlib.Data.Nat.Prime.Defs
 Lemmas required to prove Sylow's Theorems.
 -/
 namespace MA4N1
-assert_not_exists MA4N1
 
 section
 
@@ -99,14 +98,14 @@ variable (G : Type*) [Finite G] [Group G]
 
 /-  Proposition 3.6
     For a finite group `G`, a subgoup `H`, and a Sylow `p`-subgroup of `G`,
-    we find that for some `g∈G` we have `H∩gPg^{-1}` is a Sylow `p`-subgroup of `H`-/
+    we find that for some `g∈G` we have `H ∩ gPg⁻¹` is a Sylow `p`-subgroup of `H`-/
 theorem exists_sylow_subgroup_eq_comap_conj
     (H : Subgroup G)
     (P : SylowPSubgroup p hp G) :
     ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
-        Q.toPSubgroup.toSubgroup =
+        (Q : Subgroup H) =
             Subgroup.comap H.subtype
-                (Subgroup.map (MulAut.conj g).toMonoidHom P.toPSubgroup.toSubgroup) := by
+                (Subgroup.map (MulAut.conj g).toMonoidHom (P : Subgroup G)) := by
     sorry
 
 theorem syl_p_G_finite :
