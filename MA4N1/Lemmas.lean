@@ -69,8 +69,6 @@ theorem card_orbit_dvd_card_group
     Nat.card (MulAction.orbit G x) ∣ Nat.card G := by
     sorry
 
-#check card_orbit_dvd_card_group
-
 end
 
 section

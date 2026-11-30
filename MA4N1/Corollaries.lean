@@ -1,4 +1,9 @@
 import MA4N1.Defs
+import MA4N1.Lemmas
+import MA4N1.Sylow1
+import MA4N1.Sylow2
+import MA4N1.Sylow3
+import MA4N1.Sylow4
 import Mathlib.Algebra.Group.Subgroup.Defs
 import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.Group.Subgroup.Basic
@@ -7,6 +12,7 @@ import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.Data.Nat.Factorization.Defs
 import Mathlib.Data.Set.Card
 import Mathlib.Data.Nat.Prime.Defs
@@ -49,8 +55,6 @@ def F
   (G : Type*) [Finite G] [Group G] :
   Set G := {g | g ≠ 1 ∧ ∃ n : ℕ, orderOf g = p ^ n}
 
-#check F
-
 theorem card_F_finite :
   Set.encard (F p hp G) ≠ ⊤ := by
   sorry
@@ -78,5 +82,52 @@ theorem card_f_eq_syl_p_G_mult_p_minus_one_if_maxPDivisor_eq_p
   sorry
 
 end
+
+/-  Corollary of Sylow - all groups with order pq are cyclic-/
+theorem groups_of_order_pq_are_cyclic
+  (p q : ℕ)
+  (hprime : Nat.Prime p ∧ Nat.Prime q)
+  (G : Type*) [Finite G] [Group G]
+  (horder : Nat.card G = p * q) :
+  IsCyclic G := by
+  sorry
+
+/-  Corollary of Sylow that can be proved using S_n-/
+theorem wilson_theorem
+  (p : ℕ)
+  (hp : Nat.Prime p) :
+  Nat.ModEq p (Nat.factorial (p-1)) 1 := by
+  sorry
+
+/-  The following are explicit examples of "Sylow's Game", which involves proving that groups of a
+    certain order are not simple, or that specific groups are simple. -/
+
+/-  Groups of order 20, 56, 36 are simple -/
+theorem order_24_not_simple
+  (G : Type*) [Finite G] [Group G]
+  (hG : Nat.card G = 24) :
+  ¬ IsSimpleGroup G := by
+  sorry
+
+theorem order_56_not_simple
+  (G : Type*) [Finite G] [Group G]
+  (hG : Nat.card G = 56) :
+  ¬ IsSimpleGroup G := by
+  sorry
+
+theorem order_36_not_simple
+  (G : Type*) [Finite G] [Group G]
+  (hG : Nat.card G = 36) :
+  ¬ IsSimpleGroup G := by
+  sorry
+
+/-  For n ≥ 5, the group A_n is simple -/
+theorem alternating_simple_for_n_geq_5
+  (n : ℕ)
+  (hn : n ≥ 5) :
+  IsSimpleGroup (alternatingGroup (Fin n)) := by
+  sorry
+
+
 
 end MA4N1
