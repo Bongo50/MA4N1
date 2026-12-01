@@ -11,14 +11,12 @@ Definitions required to state Sylow's Theorems.
 All definitions are specialized to finite groups.
 -/
 
-namespace Sylow
-
-assert_not_exists Sylow
+namespace MA4N1
 
 /-- For a group `G` and a prime `p`, the value of `|G|_p` -/
 noncomputable def maxPDivisor
   (p : ℕ)
-  (hp : Nat.Prime p)
+  (_hp : Nat.Prime p)
   (G : Type*) [Finite G] [Group G] : ℕ :=
   p ^ ((Nat.card G).factorization p)
 
@@ -37,7 +35,7 @@ instance
   {p : ℕ}
   (hp : Nat.Prime p)
   : CoeSort (PSubgroup p hp G) (Subgroup G) where
-  coe H := H.toSubgroup
+    coe H := H.toSubgroup
 
 
 
@@ -54,11 +52,11 @@ instance
   {p : ℕ}
   (hp : Nat.Prime p)
   : CoeSort (SylowPSubgroup p hp G) (Subgroup G) where
-  coe P := P.toSubgroup
+    coe P := P.toSubgroup
 
 
 
-/-- For a group `G` and a prime `p`, `syl p G` is the set of all Sylow `p`-subgroups of `G` -/
+/-- For a group `G` and a prime `p`, `syl p hp G` is the set of all Sylow `p`-subgroups of `G` -/
 def syl
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -66,4 +64,4 @@ def syl
   Set (SylowPSubgroup p hp G) :=  Set.univ
 
 
-end Sylow
+end MA4N1

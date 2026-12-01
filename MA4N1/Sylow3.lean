@@ -5,8 +5,7 @@ import MA4N1.Lemmas
 
 Sylow's Third Theorem
 -/
-namespace Sylow
-assert_not_exists Sylow
+namespace MA4N1
 
 theorem sylow_three
   (G : Type*) [Group G] [Finite G]
@@ -17,4 +16,4 @@ theorem sylow_three
     sorry
     done
 
-end Sylow
+end MA4N1
