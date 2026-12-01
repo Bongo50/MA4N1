@@ -22,12 +22,24 @@ theorem IsPGroup_if_PSubgroup
   IsPGroup p P := by
   sorry
 
-theorem PSubgroup_if_IsPGroup
+-- theorem PSubgroup_if_IsPGroup
+--   (H : Subgroup G)
+--   (hq : IsPGroup p H) :
+--   ∃ (n : ℕ), Nat.card H = p ^ n
+--   := by
+--   sorry
+
+def PSubgroup.fromIsPGroup
   (H : Subgroup G)
   (hq : IsPGroup p H) :
-  ∃ (n : ℕ), Nat.card H = p ^ n
-  := by
-  sorry
+  MA4N1.PSubgroup p hp G :=
+    {
+      carrier := H.carrier
+      mul_mem' := H.mul_mem'
+      one_mem' := H.one_mem'
+      inv_mem' := H.inv_mem'
+      pOrder := sorry
+    }
 
 /-  Showing that our definition of a Sylow `p`-subgroup is equivalent to the Mathlib one-/
 theorem Sylow_if_SylowPSubgroup
