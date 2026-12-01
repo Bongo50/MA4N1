@@ -15,7 +15,7 @@ the number of Sylow `p`-subgroups of a finite group `G` is congruent to `1` modu
 Since we often apply this theorem when considering `|Syl_p(G)|`, we shall state it
 equivalently as `|Syl_p(G)| = 1` mod `p`.
 -/
-namespace Sylow
+namespace MA4N1
 assert_not_exists Sylow
 set_option linter.unusedTactic false
 --set_option trace.Meta.synthInstance true
@@ -53,8 +53,6 @@ noncomputable local instance : MulAction G (Finset G) := Finset.mulActionFinset
 theorem sylow4 (p : ℕ) (hp : Nat.Prime p) --(G : Type*) [Finite G] [Group G]
         : Nat.card (syl p hp G) ≡ 1 [MOD p] := by
         -- We first set up some variables
-        --have := Fintype.ofFinite G
-        --let SetG := (Finset.univ : Finset G) -- the set G defined in the Finset structure, used for Finset.card_powersetCard
         let n := (Nat.card G).factorization p
         let Gp := maxPDivisor p hp G -- |G|ₚ
         let m := Nat.card G / Gp -- so that |G| = |G|ₚ * m
@@ -66,6 +64,7 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p) --(G : Type*) [Finite G] [Group G]
         have hmp : Nat.Coprime m p := by
           sorry
           done
+
         /- The proof revolves around the the `|G|ₚ`-subsets of `G`, in particular
            we compute its cardinality mod p in two ways -/
         let X := Set.powersetCard G Gp
@@ -75,17 +74,12 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p) --(G : Type*) [Finite G] [Group G]
         have cardX_cong_m : Nat.card X ≡ m [MOD p] := by
           rw [Set.powersetCard.card G Gp, ordG]
           -- AddCommGroup.modEq_iff_natModEq
-          --rw [Nat.card_eq_finsetCard , Finset.card_powersetCard , ordG]
-          exact choose_prime_pow_mul_modEq n m p hp hmp
+          exact choose_prime_pow_mul_modEq p n m hmp
           done
 
         /- The second way is much longer. We analyse the orbits of left multiplication action by `G` on `X`;
            the MulAction instance for this has already been done in Mathlib -/
         #check MulAction G X
-        #check Set.powersetCard.instMulActionElemFinset G
-        --expose_names
-        --local instance : MulAction G (Finset G) := Finset.mulActionFinset
-        --let action_on_X := Finset.mulActionFinset G (Finset G)
 
         have orb_contains_elem_containing_one : ∀ S ∈ X, ∃ T ∈ MulAction.orbit G S, 1 ∈ T := by sorry
 
@@ -112,11 +106,13 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p) --(G : Type*) [Finite G] [Group G]
         exact this
         done
 
-end Sylow
+end MA4N1
 
 
 
 /- DUMP OF FAILED ATTEMPTS AND IDEAS
+--have := Fintype.ofFinite G
+        --let SetG := (Finset.univ : Finset G) -- the set G defined in the Finset structure, used for Finset.card_powersetCard
         let X := {S : Set G | Nat.card S = Gp}
         let X' := {S : Finset G | S.card = Gp}.toFinset
         --have set_equiv_finset (S : Set G) : S ≃ S.toFinset := by

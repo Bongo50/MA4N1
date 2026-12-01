@@ -1,7 +1,6 @@
 import MA4N1.Defs
 import MA4N1.Sylow4
 import Mathlib.Algebra.Group.ModEq
---import Mathlib.Tactic
 
 /-!
 # Sylow's 1st Theorem
@@ -9,7 +8,7 @@ import Mathlib.Algebra.Group.ModEq
 Formalisation of Sylow's 1st theorem;
 for a finite group `G` and prime `p`, then `G` has a Sylow `p`-subgroup
 -/
-namespace Sylow
+namespace MA4N1
 assert_not_exists Sylow
 
 /-- For a finite group `G` and prime `p`, then `0 < Nat.card (syl p hp G)`-/
@@ -29,17 +28,5 @@ theorem sylow1 (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime p)
           omega
         exact hn
         done
-
-end Sylow
-
-namespace MA4N1
-
-theorem sylow_one
-  (G : Type*) [Group G] [Finite G]
-  (p : ℕ)
-  (hp : Nat.Prime p) :
-  Set.encard (syl p hp G) ≥ 1 := by
-    sorry
-    done
 
 end MA4N1
