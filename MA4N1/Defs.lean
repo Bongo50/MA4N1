@@ -30,6 +30,18 @@ structure PSubgroup
   /-- The subgroup's order is a power of `p` -/
   pOrder : ∃ (n : ℕ), Nat.card carrier = p^n
 
+def PSubgroup.fromSubgroup
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  (G : Type*) [Finite G] [Group G]
+  (H : Subgroup G)
+  (hH : ∃ (n : ℕ), Nat.card H.carrier = p ^ n) : PSubgroup p hp G where
+    carrier := H.carrier
+    mul_mem' := H.mul_mem'
+    one_mem' := H.one_mem'
+    inv_mem' := H.inv_mem'
+    pOrder := hH
+
 instance
   (G : Type*) [Group G] [Finite G]
   {p : ℕ}
@@ -46,6 +58,29 @@ structure SylowPSubgroup
   (G : Type*) [Finite G] [Group G] extends PSubgroup p hp G where
   /-- The subgroup's order is the maximal power of `p` dividing `G` -/
   maximal_pOrder : Nat.card carrier = maxPDivisor p hp G
+
+def SylowPSubgroup.fromPSubgroup
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  (G : Type*) [Finite G] [Group G]
+  (H : PSubgroup p hp G)
+  (hH : Nat.card H.carrier = maxPDivisor p hp G) : SylowPSubgroup p hp G where
+    carrier := H.carrier
+    mul_mem' := H.mul_mem'
+    one_mem' := H.one_mem'
+    inv_mem' := H.inv_mem'
+    pOrder := H.pOrder
+    maximal_pOrder := hH
+
+def SylowPSubgroup.fromSubgroup
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  (G : Type*) [Finite G] [Group G]
+  (H : PSubgroup p hp G)
+  (hH1 : ∃ (n : ℕ), Nat.card H.carrier = p ^ n)
+  (hH2 : Nat.card H.carrier = maxPDivisor p hp G) : SylowPSubgroup p hp G :=
+    SylowPSubgroup.fromPSubgroup p hp G (PSubgroup.fromSubgroup p hp G H hH1) hH2
+
 
 instance
   (G : Type*) [Group G] [Finite G]
