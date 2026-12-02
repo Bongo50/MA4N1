@@ -28,6 +28,8 @@ Represent distinct orbits Orb_G(S_i) with reps s.t. 1 ∈ S_i ∀ i
 corollary 2.22(ii) to show |X| is sum of orbits
 p doesn't divide some orbit
 list the r orbits that p doesn't divide
+biject R' to R
+
 Claim 1: for orbits that p doesn't divide, their stabiliser is just S_i (so its Sylow p-subgp)
   apply defn, 1 ∈ S_i, so g ∈ S_i and Stab ⊆ S_i
   Orb-Stab, p^n divides Stab, so |S_i| < |Stab|
@@ -90,21 +92,13 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         let SetT := {T ∈ X | 1 ∈ T}
         let Orbs' := {MulAction.orbit G T | T ∈ SetT}
         let R := {OrbitT ∈ Orbs' | ¬p ∣ Nat.card OrbitT}
-        have mem_Orbs_iff {A : Set (Finset G)}: A ∈ Orbs ↔ ∃ S ∈ X, MulAction.orbit G S = A := by
-          constructor
-          · intro h
-            rw [Set.mem_ofPred] at h
-            exact h
-          · intro h
-            rw [Set.mem_ofPred]
-            exact h
-        -- let R' := {S ∈ X | MulAction G S ∈ Orbs }
+        let A := {T ∈ SetT | (¬p ∣ Nat.card (MulAction.orbit G T))}
+
         -- We have 2 main claims to prove wrt `R`
         -- Claim 1: For any orbit `Orb_G(S)` in `R`, `Stab_G(S)` = `S` (and hence `S` is a Sylow p-subgroup)
         have S_OrbS_mem_R_eq_Stab (T : Finset G) (hS : T ∈ SetT) (hOrbitT : MulAction.orbit G T ∈ R)
              : (MulAction.stabilizer G T).carrier = T := by sorry
         -- have Stab_mem_syl (S : Finset G) (hS : S ∈ X) : ∃ (H : SylowPSubgroup p hp G), (MulAction.stabilizer G S) = H.toSubgroup := by sorry
-        let R' := {S ∈ X | (MulAction.stabilizer G S).carrier = S}
         --let g : (Orbs → X) := fun ⟨a, b⟩ ↦ (Set.mem_ofPred b).1
         --let f : (R → (syl p hp G)) := fun ⟨U, V, W⟩ ↦ SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G V) (by use n; )
         --|⟨MulAction.orbit G S, _⟩ ⇒ fun (U) ↦ SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G S)
@@ -190,4 +184,23 @@ end MA4N1
           rw [Nat.card_eq_card_toFinset, Xcard, ordG]
           exact choose_prime_pow_mul_modEq n m p hp hmp
           done
+
+                  /-have mem_Orbs_iff {A : Set (Finset G)}: A ∈ Orbs ↔ ∃ S ∈ X, MulAction.orbit G S = A := by
+          constructor
+          · intro h
+            rw [Set.mem_ofPred] at h
+            exact h
+          · intro h
+            rw [Set.mem_ofPred]
+            exact h-/
+
+                    /-have mem_Orbs_iff {A : Set (Finset G)}: A ∈ Orbs ↔ ∃ S ∈ X, MulAction.orbit G S = A := by
+          constructor
+          · intro h
+            rw [Set.mem_ofPred] at h
+            exact h
+          · intro h
+            rw [Set.mem_ofPred]
+            exact h-/
+        -- let R' := {S ∈ X | MulAction G S ∈ Orbs }
 -/
