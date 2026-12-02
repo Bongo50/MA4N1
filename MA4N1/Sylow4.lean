@@ -50,7 +50,7 @@ noncomputable local instance : DecidableEq G := Classical.decEq G
 noncomputable local instance : MulAction G (Finset G) := Finset.mulActionFinset
 
 /-- For a prime `p` and finite group `G`, `|Syl_p(G)|` is congruent to `1` mod `p` -/
-theorem sylow4 (p : ℕ) (hp : Nat.Prime p) --(G : Type*) [Finite G] [Group G]
+theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         : Nat.card (syl p hp G) ≡ 1 [MOD p] := by
         -- We first set up some variables
         let n := (Nat.card G).factorization p
@@ -82,21 +82,38 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p) --(G : Type*) [Finite G] [Group G]
         #check MulAction G X
 
         have orb_contains_elem_containing_one : ∀ S ∈ X, ∃ T ∈ MulAction.orbit G S, 1 ∈ T := by sorry
-
+        have S_and_T_orbs_eq : ∀ S ∈ X, ∀ T ∈ MulAction.orbit G S, MulAction.orbit G S = MulAction.orbit G T := by sorry
         -- may switch this to R_nonempty
         have exists_orbit_not_porder : ∃ S ∈ X, (¬p ∣ Nat.card (MulAction.orbit G S)) := by sorry
         -- We consider the orbits in `X` for which `p` does not divide their order
         let Orbs := {MulAction.orbit G S | S ∈ X}
-        let R := {OrbS ∈ Orbs | ¬p ∣ Nat.card OrbS}
-
+        let SetT := {T ∈ X | 1 ∈ T}
+        let Orbs' := {MulAction.orbit G T | T ∈ SetT}
+        let R := {OrbitT ∈ Orbs' | ¬p ∣ Nat.card OrbitT}
+        have mem_Orbs_iff {A : Set (Finset G)}: A ∈ Orbs ↔ ∃ S ∈ X, MulAction.orbit G S = A := by
+          constructor
+          · intro h
+            rw [Set.mem_ofPred] at h
+            exact h
+          · intro h
+            rw [Set.mem_ofPred]
+            exact h
+        -- let R' := {S ∈ X | MulAction G S ∈ Orbs }
         -- We have 2 main claims to prove wrt `R`
-        -- Claim 1: For any orbit `Orb_G(S)` in `R`, `Stab_G(S)` = `S` and hence `S` is a Sylow p-subgroup
-        have S_OrbS_mem_R_eq_Stab (S : Finset G) (hS : S ∈ X) (hOrbS : MulAction.orbit G S ∈ R)
-             : (MulAction.stabilizer G S).carrier = S := by sorry
-        have Stab_mem_syl (S : Finset G) (hS : S ∈ X) : ∃ (H : SylowPSubgroup p hp G), (MulAction.stabilizer G S) = H.toSubgroup := by sorry
+        -- Claim 1: For any orbit `Orb_G(S)` in `R`, `Stab_G(S)` = `S` (and hence `S` is a Sylow p-subgroup)
+        have S_OrbS_mem_R_eq_Stab (T : Finset G) (hS : T ∈ SetT) (hOrbitT : MulAction.orbit G T ∈ R)
+             : (MulAction.stabilizer G T).carrier = T := by sorry
+        -- have Stab_mem_syl (S : Finset G) (hS : S ∈ X) : ∃ (H : SylowPSubgroup p hp G), (MulAction.stabilizer G S) = H.toSubgroup := by sorry
+        let R' := {S ∈ X | (MulAction.stabilizer G S).carrier = S}
+        --let g : (Orbs → X) := fun ⟨a, b⟩ ↦ (Set.mem_ofPred b).1
+        --let f : (R → (syl p hp G)) := fun ⟨U, V, W⟩ ↦ SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G V) (by use n; )
+        --|⟨MulAction.orbit G S, _⟩ ⇒ fun (U) ↦ SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G S)
 
         -- Claim 2: `|R| = |Sylₚ(G)|`
-        have cardR_eq_cardSyl : Nat.card R = Nat.card (syl p hp G) := by sorry
+        have cardR_eq_cardSyl : Nat.card R = Nat.card (syl p hp G) := by
+          refine Nat.card_eq_of_bijective ?_ ?_
+          sorry
+          sorry
 
         -- Thus we compute from the orbits that `|X| ≡ m|Sylₚ(G)|`
         have : Nat.card X ≡ m * Nat.card (syl p hp G) [MOD p] := by sorry

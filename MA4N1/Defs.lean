@@ -76,7 +76,7 @@ def SylowPSubgroup.fromSubgroup
   (p : ℕ)
   (hp : Nat.Prime p)
   (G : Type*) [Finite G] [Group G]
-  (H : PSubgroup p hp G)
+  (H : Subgroup G)
   (hH1 : ∃ (n : ℕ), Nat.card H.carrier = p ^ n)
   (hH2 : Nat.card H.carrier = maxPDivisor p hp G) : SylowPSubgroup p hp G :=
     SylowPSubgroup.fromPSubgroup p hp G (PSubgroup.fromSubgroup p hp G H hH1) hH2
