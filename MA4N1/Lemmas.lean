@@ -1,12 +1,7 @@
 import MA4N1.Defs
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Data.Nat.Factorization.Defs
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Nat.Prime.Defs
 /-!
 # Lemmas
 
