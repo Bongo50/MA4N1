@@ -104,8 +104,7 @@ theorem exists_sylow_subgroup_eq_comap_conj
     (P : SylowPSubgroup p hp G) :
     ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
         (Q : Subgroup H) =
-            Subgroup.comap H.subtype
-                (Subgroup.map (MulAut.conj g).toMonoidHom (P : Subgroup G)) := by
+            Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
     sorry
 
 theorem syl_p_G_finite :
