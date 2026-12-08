@@ -18,7 +18,11 @@ theorem sylow_three
     have lem := exists_sylow_subgroup_eq_comap_conj p hp G H P'
     choose g Q hQ using lem
 
-    have eq_H_Q : (H.toSubgroup) = Q.map H.subtype := by sorry
+    have eq_H_Q : (H.toSubgroup) = Q.map H.subtype := by
+      have Q_in_syl_H : Q ∈ syl p hp H := by sorry
+      --have syl_H_is_only_H : syl p hp H = {H} := by sorry
+
+      sorry
 
     -- TODO: simplify this process
     let P'' := conj g P'
