@@ -13,7 +13,22 @@ theorem sylow_three
   (hp : Nat.Prime p)
   (H : PSubgroup p hp G) :
   ∃ (P : SylowPSubgroup p hp G), ((H : Subgroup G) ≤ (P : Subgroup G)) := by
-    sorry
-    done
+    have P' : SylowPSubgroup p hp G := by sorry -- Follows from Sylow 1
+
+    have lem := exists_sylow_subgroup_eq_comap_conj p hp G H P'
+    choose g Q hQ using lem
+
+    have eq_H_Q : (H.toSubgroup) = Q.map H.subtype := by sorry
+
+    -- TODO: simplify this process
+    let P'' := conj g P'
+    have hP1 : ∃ (n : ℕ), Nat.card P''.carrier = p ^ n  := by sorry
+    have hP2 : Nat.card P''.carrier = maxPDivisor p hp G := by sorry
+    let P := SylowPSubgroup.fromSubgroup p hp G P'' hP1 hP2
+
+    have hP : (H : Subgroup G) ≤ (P : Subgroup G) := by
+      rewrite [eq_H_Q, hQ]
+      exact Subgroup.map_comap_le H.subtype P''
+    use P
 
 end MA4N1
