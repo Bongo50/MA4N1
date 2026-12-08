@@ -97,7 +97,7 @@ def syl
   (p : ℕ)
   (hp : Nat.Prime p)
   (G : Type*) [Finite G] [Group G] :
-  Set (SylowPSubgroup p hp G) :=  Set.univ
+  Set (SylowPSubgroup p hp G) := Set.univ
 
 
 /-- Given an implicit group `G`, the conjugate of a subgroup `H` of `G` is `gHg⁻¹` -/
