@@ -20,7 +20,12 @@ theorem sylow_three
 
     have eq_H_Q : (H.toSubgroup) = Q.map H.subtype := by
       have Q_in_syl_H : Q ∈ syl p hp H := by sorry
-      --have syl_H_is_only_H : syl p hp H = {H} := by sorry
+
+      -- TODO: simplify this process
+      let H' := (⊤ : Subgroup H)
+      have hH1 : ∃ (n : ℕ), Nat.card H'.carrier = p ^ n := by sorry
+      have hH2 :  Nat.card H'.carrier = maxPDivisor p hp H := by sorry
+      have syl_H_is_only_H : syl p hp H = {SylowPSubgroup.fromSubgroup p hp H H' hH1 hH2} := by sorry
 
       sorry
 
