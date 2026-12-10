@@ -6,6 +6,7 @@ import Mathlib.Data.Set.PowersetCard -- for the fact the number of k-subsets of 
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination -- for MulAction G (powersetCard α n) instance
 import Mathlib.Algebra.Group.Action.Pointwise.Finset -- Finset.mulActionFinset
 import Mathlib.GroupTheory.GroupAction.Basic
+import Mathlib.GroupTheory.GroupAction.CardCommute
 
 
 /-!
@@ -64,6 +65,8 @@ noncomputable local instance : MulAction G (Finset G) := Finset.mulActionFinset
 /-- For a prime `p` and finite group `G`, `|Syl_p(G)|` is congruent to `1` mod `p` -/
 theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         : Nat.card (syl p hp G) ≡ 1 [MOD p] := by
+        have := Fintype.ofFinite G
+
         -- We first set up some variables
         let n := (Nat.card G).factorization p
         let Gp := maxPDivisor p hp G -- |G|ₚ
@@ -114,10 +117,13 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         /- The second way is much longer. We analyse the orbits of left multiplication action by `G` on `X`;
            the MulAction instance for this has already been done in Mathlib -/
         #check MulAction G X
-
+        have := Fintype.ofFinite (Quotient (MulAction.orbitRel G ↑X))
         #check MulAction.selfEquivSigmaOrbits' G X
-        have : Finite.finite_mulAction_orbit G X
-        have : Nat.card X = ∑ x : MulAction.orbitRel.Quotient G X, Nat.card x.orbit := by exact?
+        #check MulAction.card_eq_sum_card_group_div_card_stabilizer' G X
+        --have : Finite.finite_mulAction_orbit G X
+        --have : Nat.card X = ∑ x : MulAction.orbitRel.Quotient G X, Nat.card x.orbit := by exact?
+        --let AA := {x | x ∈ MulAction.orbitRel.Quotient G X}
+
 
         have orb_contains_elem_containing_one : ∀ S ∈ X, ∃ T ∈ MulAction.orbit G S, 1 ∈ T := by
           intro S hS
@@ -146,22 +152,21 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
           intro S hS T hT
           exact Eq.symm (MulAction.orbit_eq_iff.mpr hT)
           done
-        -- may switch this to R_nonempty
 
+        -- may switch this to R_nonempty
         have exists_orbit_not_porder : ∃ S ∈ X, (¬p ∣ Nat.card (MulAction.orbit G S)) := by sorry
 
         -- We consider the orbits in `X` for which `p` does not divide their order
         let Orbs := {MulAction.orbit G S | S ∈ X}
         have : Fintype Orbs := by
-          refine fintypeOfNotInfinite ?_
-          by_contra h
           have : ∀ S ∈ X, MulAction.orbit G S ⊆ X := by
             intro S hS O hO
             refine Set.powersetCard.mem_iff.mpr ?_
             have : O.card = S.card := by sorry
             rw [this]
             exact Set.powersetCard.mem_iff.mp hS
-          have : Nat.card X ≤ Nat.card Orbs := by exact?
+          have : Nat.card X ≤ Nat.card Orbs := by sorry
+          sorry
           done
         let SetT := {T ∈ X | 1 ∈ T}
         let Orbs' := {MulAction.orbit G T | T ∈ SetT}
