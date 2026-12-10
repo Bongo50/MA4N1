@@ -193,7 +193,7 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
           sorry
           done
         let R_toSyl : (R → (syl p hp G)) := fun ⟨O, hO⟩ ↦
-           ⟨SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G (f ⟨O, hO.1⟩).1) (by use n; exact this O hO) (this O hO), True.intro⟩
+           ⟨SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G (f ⟨O, hO.1⟩).1) (this O hO), True.intro⟩
         -- Claim 2: `|R| = |Sylₚ(G)|`
         have cardR_eq_cardSyl : Nat.card R = Nat.card (syl p hp G) := by
           refine Nat.card_eq_of_bijective R_toSyl ?_

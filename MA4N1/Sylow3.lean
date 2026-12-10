@@ -23,17 +23,15 @@ theorem sylow_three
 
       -- TODO: simplify this process
       let H' := (⊤ : Subgroup H)
-      have hH1 : ∃ (n : ℕ), Nat.card H'.carrier = p ^ n := by sorry
       have hH2 :  Nat.card H'.carrier = maxPDivisor p hp H := by sorry
-      have syl_H_is_only_H : syl p hp H = {SylowPSubgroup.fromSubgroup p hp H H' hH1 hH2} := by sorry
+      have syl_H_is_only_H : syl p hp H = {SylowPSubgroup.fromSubgroup p hp H H' hH2} := by sorry
 
       sorry
 
     -- TODO: simplify this process
     let P'' := conj g P'
-    have hP1 : ∃ (n : ℕ), Nat.card P''.carrier = p ^ n  := by sorry
     have hP2 : Nat.card P''.carrier = maxPDivisor p hp G := by sorry
-    let P := SylowPSubgroup.fromSubgroup p hp G P'' hP1 hP2
+    let P := SylowPSubgroup.fromSubgroup p hp G P'' hP2
 
     have hP : (H : Subgroup G) ≤ (P : Subgroup G) := by
       rewrite [eq_H_Q, hQ]
