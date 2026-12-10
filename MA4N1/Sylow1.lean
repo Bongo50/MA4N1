@@ -2,12 +2,14 @@ import MA4N1.Defs
 import MA4N1.Sylow4
 import Mathlib.Algebra.Group.ModEq
 
+
 /-!
 # Sylow's 1st Theorem
 
 Formalisation of Sylow's 1st theorem;
 for a finite group `G` and prime `p`, then `G` has a Sylow `p`-subgroup
 -/
+set_option linter.unusedTactic false
 namespace MA4N1
 assert_not_exists Sylow
 
@@ -30,7 +32,8 @@ theorem card_syl_pos (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime 
         done
 
 /-- For a finite group `G` and prime `p`, then there exists an element of `syl p hp G`,
-     i.e. a Sylow `p`-subgroup of G-/
+     i.e. a Sylow `p`-subgroup of `G`
+-/
 theorem sylow1 (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime p)
         : ∃ P, P ∈ syl p hp G := by
           have := card_syl_pos G p hp

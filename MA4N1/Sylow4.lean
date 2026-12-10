@@ -65,6 +65,8 @@ noncomputable local instance : MulAction G (Finset G) := Finset.mulActionFinset
 /-- For a prime `p` and finite group `G`, `|Syl_p(G)|` is congruent to `1` mod `p` -/
 theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         : Nat.card (syl p hp G) ≡ 1 [MOD p] := by
+
+        -- we deduce Fintype instances from the fact that `G` is finite
         have := Fintype.ofFinite G
 
         -- We first set up some variables
@@ -102,11 +104,9 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
           exact (Classical.or_iff_not_imp_right.mp hp2) k_neq_p
           done
 
-        /- The proof revolves around the the `|G|ₚ`-subsets of `G`, in particular
+        /- The proof revolves around the the subsets of `G` of size `|G|ₚ`, in particular
            we compute its cardinality mod p in two ways -/
         let X := Set.powersetCard G Gp
-
-
 
         -- The first way is the more direct, following from the number theory lemma (3.4(ii) in MA3K4 notes)
         have cardX_cong_m : Nat.card X ≡ m [MOD p] := by
@@ -117,6 +117,7 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         /- The second way is much longer. We analyse the orbits of left multiplication action by `G` on `X`;
            the MulAction instance for this has already been done in Mathlib -/
         #check MulAction G X
+        -- Again we deduce Fintype instances from the fact our types are finite
         have := Fintype.ofFinite (Quotient (MulAction.orbitRel G ↑X))
         #check MulAction.selfEquivSigmaOrbits' G X
         #check MulAction.card_eq_sum_card_group_div_card_stabilizer' G X
@@ -158,16 +159,7 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
 
         -- We consider the orbits in `X` for which `p` does not divide their order
         let Orbs := {MulAction.orbit G S | S ∈ X}
-        have : Fintype Orbs := by
-          have : ∀ S ∈ X, MulAction.orbit G S ⊆ X := by
-            intro S hS O hO
-            refine Set.powersetCard.mem_iff.mpr ?_
-            have : O.card = S.card := by sorry
-            rw [this]
-            exact Set.powersetCard.mem_iff.mp hS
-          have : Nat.card X ≤ Nat.card Orbs := by sorry
-          sorry
-          done
+        have := Fintype.ofFinite
         let SetT := {T ∈ X | 1 ∈ T}
         let Orbs' := {MulAction.orbit G T | T ∈ SetT}
         let R := {OrbitT ∈ Orbs | ¬p ∣ Nat.card OrbitT}
@@ -180,8 +172,26 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
 
         -- We have 2 main claims to prove wrt `R`
         -- Claim 1: For any orbit `Orb_G(S)` in `R`, `Stab_G(S)` = `S` (and hence `S` is a Sylow p-subgroup)
-        have T_OrbT_mem_R_eq_Stab (T : Finset G) (hS : T ∈ SetT) (hOrbitT : MulAction.orbit G T ∈ R)
-             : (MulAction.stabilizer G T).carrier = T := by sorry
+        have T_OrbT_mem_R_eq_Stab (T : Finset G) (hT : T ∈ SetT) (hOrbitT : MulAction.orbit G T ∈ R)
+             : (MulAction.stabilizer G T).carrier = T := by
+             rw [← Set.subset_iff_eq_of_ncard_le ?_ ?_]
+             · intro g hg
+               have : g • T = T := by exact Finset.val_inj.mp (congrArg Finset.val hg)
+               have : 1 ∈ T := hT.2
+               have : g = g * 1 := by exact Eq.symm (MulOneClass.mul_one g)
+               expose_names
+               rw[this, ← this_4]
+               have : g * 1 ∈ g • T := by exact (Finset.mul_mem_smul_finset_iff g).mpr this_5
+               exact Finset.mem_coe.mpr this
+               done
+             · have z : Nat.card G = Nat.card (MulAction.orbit G T) * Nat.card (MulAction.stabilizer G T) := by sorry
+               have aaa := hOrbitT.2
+               have : ¬p ∣ Nat.card (MulAction.orbit G T) := by exact Not.imp aaa fun a ↦ a
+               have : ¬p ∣ Nat.card G / Nat.card (MulAction.stabilizer G T) := by sorry
+               sorry
+               done
+             exact Finset.finite_toSet T
+             done
         -- have Stab_mem_syl (S : Finset G) (hS : S ∈ X) : ∃ (H : SylowPSubgroup p hp G), (MulAction.stabilizer G S) = H.toSubgroup := by sorry
         --let g : (Orbs → X) := fun ⟨a, b⟩ ↦ (Set.mem_ofPred b).1
         --let f : (R → (syl p hp G)) := fun ⟨U, V, W⟩ ↦ SylowPSubgroup.fromSubgroup p hp G (MulAction.stabilizer G V) (by use n; )
@@ -299,4 +309,15 @@ end MA4N1
             rw [Set.mem_ofPred]
             exact h-/
         -- let R' := {S ∈ X | MulAction G S ∈ Orbs }
+
+                have : Fintype Orbs := by
+          have : ∀ S ∈ X, MulAction.orbit G S ⊆ X := by
+            intro S hS O hO
+            refine Set.powersetCard.mem_iff.mpr ?_
+            have : O.card = S.card := by sorry
+            rw [this]
+            exact Set.powersetCard.mem_iff.mp hS
+          have : Nat.card X ≤ Nat.card Orbs := by sorry
+          sorry
+          done
 -/
