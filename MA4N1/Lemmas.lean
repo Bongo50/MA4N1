@@ -1,12 +1,7 @@
 import MA4N1.Defs
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Data.Nat.Factorization.Defs
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Nat.Prime.Defs
 /-!
 # Lemmas
 
@@ -104,8 +99,7 @@ theorem exists_sylow_subgroup_eq_comap_conj
     (P : SylowPSubgroup p hp G) :
     ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
         (Q : Subgroup H) =
-            Subgroup.comap H.subtype
-                (Subgroup.map (MulAut.conj g).toMonoidHom (P : Subgroup G)) := by
+            Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
     sorry
 
 theorem syl_p_G_finite :

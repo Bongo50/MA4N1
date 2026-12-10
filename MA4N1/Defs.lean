@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Group.Subgroup.Defs
+import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Data.Nat.Factorization.Defs
 import Mathlib.Data.Set.Card
 import Mathlib.Data.Nat.Prime.Defs
@@ -81,7 +82,6 @@ def SylowPSubgroup.fromSubgroup
   (hH2 : Nat.card H.carrier = maxPDivisor p hp G) : SylowPSubgroup p hp G :=
     SylowPSubgroup.fromPSubgroup p hp G (PSubgroup.fromSubgroup p hp G H hH1) hH2
 
-
 instance
   (G : Type*) [Group G] [Finite G]
   {p : ℕ}
@@ -96,7 +96,12 @@ def syl
   (p : ℕ)
   (hp : Nat.Prime p)
   (G : Type*) [Finite G] [Group G] :
-  Set (SylowPSubgroup p hp G) :=  Set.univ
+  Set (SylowPSubgroup p hp G) := Set.univ
+
+
+/-- Given an implicit group `G`, the conjugate of a subgroup `H` of `G` is `gHg⁻¹` -/
+def conj {G : Type*} [Group G] (g : G) (H : Subgroup G) : Subgroup G :=
+  H.map (MulAut.conj g).toMonoidHom
 
 
 end MA4N1
