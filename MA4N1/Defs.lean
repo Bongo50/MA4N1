@@ -79,7 +79,9 @@ def SylowPSubgroup.fromSubgroup
   (G : Type*) [Finite G] [Group G]
   (H : Subgroup G)
   (hH2 : Nat.card H.carrier = maxPDivisor p hp G) : SylowPSubgroup p hp G :=
-    have hH1 : ∃ (n : ℕ), Nat.card H.carrier = p ^ n := by sorry
+    have hH1 : ∃ (n : ℕ), Nat.card H.carrier = p ^ n := by
+      use ((Nat.card G).factorization p)
+      exact hH2
     SylowPSubgroup.fromPSubgroup p hp G (PSubgroup.fromSubgroup p hp G H hH1) hH2
 
 instance
