@@ -1,22 +1,11 @@
-import MA4N1.Defs
-import MA4N1.Lemmas
 import MA4N1.Sylow1
 import MA4N1.Sylow2
 import MA4N1.Sylow3
-import MA4N1.Sylow4
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.GroupTheory.Subgroup.Simple
-import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.GroupAction.Basic
-import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.SpecificGroups.Alternating
-import Mathlib.Data.Nat.Factorization.Defs
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Nat.Prime.Defs
 /-!
 # Corollaries
 

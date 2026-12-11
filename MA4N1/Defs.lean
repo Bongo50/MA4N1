@@ -1,5 +1,4 @@
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.Algebra.Group.Subgroup.Map
+import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.Data.Nat.Factorization.Defs
 import Mathlib.Data.Set.Card
 import Mathlib.Data.Nat.Prime.Defs

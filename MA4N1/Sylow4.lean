@@ -1,11 +1,9 @@
-import MA4N1.Defs
 import MA4N1.Lemmas
 import Mathlib.Data.Set.PowersetCard -- for the fact the number of k-subsets of a set of size n is choose n k
 --import Mathlib.Data.Nat.Choose.Basic
 --import Mathlib.SetTheory.Cardinal.Finite -- Fintype.card_eq_nat_card
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination -- for MulAction G (powersetCard α n) instance
 import Mathlib.Algebra.Group.Action.Pointwise.Finset -- Finset.mulActionFinset
-import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.GroupAction.CardCommute
 
 

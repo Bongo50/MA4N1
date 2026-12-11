@@ -1,4 +1,3 @@
-import MA4N1.Defs
 import MA4N1.Sylow4
 import Mathlib.Algebra.Group.ModEq
 
