@@ -7,11 +7,6 @@ Sylow's Third Theorem
 -/
 namespace MA4N1
 
-def SubgroupsConjugate
-  (G : Type*) [Group G]
-  (H K : Subgroup G) :=
-  (∃ g : G, K = H.map (MulAut.conj g).toMonoidHom)
-
 theorem sylow_two
   (G : Type*) [Group G] [Finite G]
   (p : ℕ)

@@ -105,4 +105,12 @@ def conj {G : Type*} [Group G] (g : G) (H : Subgroup G) : Subgroup G :=
   H.map (MulAut.conj g).toMonoidHom
 
 
+/-- Given a group `G`, two subgroups `H`, `K` are conjugate if `K = gHg⁻¹` for some `g` -/
+def SubgroupsConjugate
+  (G : Type*) [Group G] -- could make G implicit?
+  (H K : Subgroup G) :=
+  (∃ g : G, K = conj g H)
+
+-- natural lemma from this is SubgroupsConjugate G H K <=> SubgroupsConjugate G K H
+
 end MA4N1
