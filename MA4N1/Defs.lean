@@ -59,8 +59,7 @@ theorem Psubgroup_card_eq_maxPDivisor
     choose n hn using H.pOrder
     unfold maxPDivisor
     have : Nat.card ↥H.toSubgroup = Nat.card ↑H.carrier := by rfl
-    rewrite [this, hn, Nat.factorization_pow_self hp]
-    rfl
+    rw [this, hn, Nat.factorization_pow_self hp]
 
 
 /-- For `p` prime, a Sylow `p`-subgroup of a group `G` is a subgroup of order `maxPDivisor p G` -/
