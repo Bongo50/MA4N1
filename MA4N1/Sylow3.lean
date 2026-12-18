@@ -25,7 +25,7 @@ theorem sylow_three
 
       let H' := (⊤ : Subgroup H)
       have hH2 : Nat.card H'.carrier = maxPDivisor p hp H := by
-        rewrite [← Psubgroup_card_eq_maxPDivisor H]
+        rw [← Psubgroup_card_eq_maxPDivisor H]
         exact Nat.card_congr Subgroup.topEquiv.toEquiv
       have syl_H_is_only_H : syl p hp H = {SylowPSubgroup.fromSubgroup p hp H H' hH2} := by sorry
 
@@ -37,7 +37,7 @@ theorem sylow_three
     let P := SylowPSubgroup.fromSubgroup p hp G P'' hP2
 
     have hP : (H : Subgroup G) ≤ (P : Subgroup G) := by
-      rewrite [eq_H_Q, hQ]
+      rw [eq_H_Q, hQ]
       exact Subgroup.map_comap_le H.subtype P''
     use P
 
