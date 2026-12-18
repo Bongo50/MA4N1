@@ -59,7 +59,7 @@ theorem Psubgroup_card_eq_maxPDivisor
     choose n hn using H.pOrder
     unfold maxPDivisor
     have : Nat.card ↥H.toSubgroup = Nat.card ↑H.carrier := by rfl
-    rewrite [this, hn, Nat.factorization_pow_self hp, ← hn]
+    rewrite [this, hn, Nat.factorization_pow_self hp]
     rfl
 
 
