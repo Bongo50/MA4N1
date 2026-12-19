@@ -2,6 +2,7 @@ import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.Data.Nat.Factorization.Defs
 import Mathlib.Data.Set.Card
 import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Data.Nat.Factorization.Basic
 
 /-!
 # Definitions
@@ -49,6 +50,16 @@ instance
   : CoeSort (PSubgroup p hp G) (Subgroup G) where
     coe H := H.toSubgroup
 
+/-- The cardinality of a `p` subgroup `H` is `|H|_p` -/
+theorem Psubgroup_card_eq_maxPDivisor
+  {p : ℕ} {hp : Nat.Prime p}
+  {G : Type*} [Finite G] [Group G]
+  (H : PSubgroup p hp G) :
+  Nat.card H = maxPDivisor p hp H := by
+    choose n hn using H.pOrder
+    unfold maxPDivisor
+    have : Nat.card ↥H.toSubgroup = Nat.card ↑H.carrier := by rfl
+    rw [this, hn, Nat.factorization_pow_self hp]
 
 
 /-- For `p` prime, a Sylow `p`-subgroup of a group `G` is a subgroup of order `maxPDivisor p G` -/
