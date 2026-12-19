@@ -16,8 +16,9 @@ variable (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
 /-  Proposition 2.16 i) in the MA3K4 notes-/
 theorem action_quotient_isomorphic_to_range :
     Nonempty (
-    G ⧸ (MulAction.toPermHom G X).ker ≃* (MulAction.toPermHom G X).range) := by
-    sorry
+        G ⧸ (MulAction.toPermHom G X).ker ≃* (MulAction.toPermHom G X).range
+    ) := by
+    exact Nonempty.intro (QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X))
 
 /-  Proposition 2.16 i) in the MA3K4 notes, finiteness result-/
 theorem action_index_dvd_factorial :

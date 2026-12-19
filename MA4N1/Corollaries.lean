@@ -12,7 +12,6 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating
 Corollaries proved using Sylow's Theorems
 -/
 namespace MA4N1
-assert_not_exists MA4N1
 
 section
 
