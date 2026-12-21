@@ -44,8 +44,33 @@ theorem sylow_three
 
     -- TODO: simplify this process
     let P'' := conj g P'
-    have hP2 : Nat.card P''.carrier = maxPDivisor p hp G := by sorry
-    let P := SylowPSubgroup.fromSubgroup p hp G P'' hP2
+    have hP : Nat.card P''.carrier = maxPDivisor p hp G := by
+      have : Nat.card P''.carrier = Nat.card P'' := by rfl
+      rw [this]
+      have : Nat.card P'' = Nat.card P' := by
+        refine Eq.symm (Nat.card_eq_of_bijective ?_ ?_)
+        · intro x
+          unfold P''
+          let x' := MulAut.conj g x
+          use x'
+          unfold x'
+          unfold conj -- TODO - isolate proof and move to Defs.lean
+          exact Subgroup.apply_coe_mem_map (MulEquiv.toMonoidHom (MulAut.conj g)) P'.toSubgroup x
+
+        · constructor
+          · intro x y h
+            dsimp at h
+            rw [Subtype.mk.injEq] at h
+            apply mul_right_cancel at h
+            apply mul_left_cancel at h
+            exact SetLike.coe_eq_coe.mp h
+
+          · intro x
+            let y := MulAut.conj g⁻¹ x
+            sorry
+
+      sorry
+    let P := SylowPSubgroup.fromSubgroup p hp G P'' hP
 
     have hP : (H : Subgroup G) ≤ (P : Subgroup G) := by
       rw [eq_H_Q, hQ]
