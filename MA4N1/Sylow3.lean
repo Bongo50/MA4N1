@@ -67,6 +67,10 @@ theorem sylow_three
 
           · intro x
             let y := MulAut.conj g⁻¹ x
+            have : ∃ b : ↑P', x = (MulAut.conj g b) := by
+              by_contra
+              simp at this
+              sorry
             sorry
 
       sorry
