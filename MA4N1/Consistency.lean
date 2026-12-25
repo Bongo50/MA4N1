@@ -19,8 +19,9 @@ variable (G : Type*) [Finite G] [Group G]
 /-  Showing that our definition of a `p`-subgroup is equivalent to the Mathlib one-/
 theorem IsPGroup_if_PSubgroup
   (P : MA4N1.PSubgroup p hp G) :
-  IsPGroup p P := by
-  sorry
+  IsPGroup p P.toSubgroup := by
+  obtain ⟨_, hn⟩ := P.pOrder
+  exact IsPGroup.of_card hn
 
 -- theorem PSubgroup_if_IsPGroup
 --   (H : Subgroup G)
@@ -32,13 +33,15 @@ theorem IsPGroup_if_PSubgroup
 def PSubgroup.fromIsPGroup
   (H : Subgroup G)
   (hq : IsPGroup p H) :
-  MA4N1.PSubgroup p hp G :=
-    {
+  MA4N1.PSubgroup p hp G := by
+  have hprime : Fact (Nat.Prime p) := ⟨hp⟩
+  have order : ∃ n : ℕ, Nat.card H = p^n := hq.exists_card_eq
+  exact  {
       carrier := H.carrier
       mul_mem' := H.mul_mem'
       one_mem' := H.one_mem'
       inv_mem' := H.inv_mem'
-      pOrder := sorry
+      pOrder := order
     }
 
 /-  Showing that our definition of a Sylow `p`-subgroup is equivalent to the Mathlib one-/
