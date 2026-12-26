@@ -61,9 +61,15 @@ theorem Sylow_if_SylowPSubgroup
 
 theorem SylowPSubgroup_if_Sylow
   (S : Sylow p G) :
-  Nat.card S = MA4N1.maxPDivisor p hp G := by
+  (∃ P : MA4N1.SylowPSubgroup p hp G, P.toSubgroup = S) := by
   have _ : Fact (Nat.Prime p) := ⟨hp⟩
-  exact Sylow.card_eq_multiplicity S
+  let P : MA4N1.PSubgroup p hp G := by
+    exact PSubgroup.fromIsPGroup p hp G S.toSubgroup (Sylow.isPGroup' S)
+  have hcard : Nat.card P.carrier = MA4N1.maxPDivisor p hp G := by
+    change Nat.card S.toSubgroup = MA4N1.maxPDivisor p hp G
+    exact Sylow.card_eq_multiplicity S
+  refine ⟨MA4N1.SylowPSubgroup.fromPSubgroup p hp G P hcard, ?_⟩
+  rfl
 
 end
 
