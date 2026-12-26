@@ -2,6 +2,9 @@ import MA4N1.Defs
 import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.GroupTheory.Coset.Card
+import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.Data.Fintype.Perm
 /-!
 # Lemmas
 
@@ -14,16 +17,25 @@ section
 variable (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
 
 /-  Proposition 2.16 i) in the MA3K4 notes-/
-theorem action_quotient_isomorphic_to_range :
+omit [Finite X] [Finite G] in theorem action_quotient_isomorphic_to_range :
     Nonempty (
         G ⧸ (MulAction.toPermHom G X).ker ≃* (MulAction.toPermHom G X).range
     ) := by
     exact Nonempty.intro (QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X))
 
 /-  Proposition 2.16 i) in the MA3K4 notes, finiteness result-/
-theorem action_index_dvd_factorial :
+omit [Finite G] in theorem action_index_dvd_factorial :
     Nat.card (G ⧸ (MulAction.toPermHom G X).ker) ∣ Nat.factorial (Nat.card X) := by
-    sorry
+    classical
+    let _ : Fintype X := Fintype.ofFinite X
+    let f := QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X)
+    rw [Nat.card_congr f.toEquiv]
+    calc
+        Nat.card (MulAction.toPermHom G X).range ∣ Nat.card (Equiv.Perm X) := by
+            exact Subgroup.card_subgroup_dvd_card (MulAction.toPermHom G X).range
+        Nat.card (Equiv.Perm X) = Nat.factorial (Nat.card X) := by
+            rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+            exact Fintype.card_perm
 
 /-  Proposition 2.16 ii) in the MA3K4 notes-/
 theorem action_kernel_normal :
