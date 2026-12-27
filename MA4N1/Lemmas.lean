@@ -73,7 +73,7 @@ theorem intersection_stabilisers_eq_ker_toPermHom :
       exact hx
 
 /-  Theorem 2.19 in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
+omit [Finite X] in
 theorem orbit_stabiliser
     (x : X) :
     Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
@@ -90,19 +90,55 @@ theorem orbit_eq_or_disjoint
     (x y : X) :
     (MulAction.orbit G x = MulAction.orbit G y) ∨
         Disjoint (MulAction.orbit G x) (MulAction.orbit G y) := by
-    sorry
+    by_cases h : Disjoint (MulAction.orbit G x) (MulAction.orbit G y)
+    · case pos =>
+        exact Or.inr h
+    · case neg =>
+        rw [Set.disjoint_left] at h
+        push Not at h
+        obtain ⟨z, hxz, hyz⟩ := h
+        obtain ⟨g_1, hg_1⟩ := MulAction.mem_orbit_iff.mp hxz
+        obtain ⟨g_2, hg_2⟩ := MulAction.mem_orbit_iff.mp hyz
+        refine Or.inl ?_
+        ext w
+        constructor
+        · exact fun hw => by
+            obtain ⟨a, ha⟩ := MulAction.mem_orbit_iff.mp hw
+            apply MulAction.mem_orbit_iff.mpr
+            refine ⟨a * (g_1⁻¹ * g_2), ?_⟩
+            rw [mul_smul, mul_smul, hg_2, ← hg_1, inv_smul_smul]
+            exact ha
+        · exact fun hw => by
+            obtain ⟨a, ha⟩ := MulAction.mem_orbit_iff.mp hw
+            apply MulAction.mem_orbit_iff.mpr
+            refine ⟨a * (g_2⁻¹ * g_1), ?_⟩
+            rw [mul_smul, mul_smul, hg_1, ← hg_2, inv_smul_smul]
+            exact ha
 
 /-  Corollary 2.22 ii) in the MA3K4 notes-/
 omit [Finite X] [Finite G] in
 theorem union_orbit_eq_group :
     (⋃ x : X, MulAction.orbit G x) = Set.univ := by
-    sorry
+    ext y
+    constructor
+    · exact fun _ => by
+        exact Set.mem_univ y
+    · exact fun hw => by
+        apply Set.mem_iUnion.mpr
+        refine ⟨y, ?_⟩
+        exact ⟨1, one_smul G y⟩
 
 /-  Corollary 2.22 iii) in the MA3K4 notes-/
+omit [Finite X] in
 theorem card_orbit_dvd_card_group
     (x : X) :
     Nat.card (MulAction.orbit G x) ∣ Nat.card G := by
-    sorry
+    let orb := MulAction.orbit G x
+    calc
+        Nat.card orb ∣ Nat.card orb * Nat.card (MulAction.stabilizer G x) := by
+            exact Nat.dvd_mul_right (Nat.card orb) (Nat.card (MulAction.stabilizer G x))
+        Nat.card orb * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
+            exact Eq.symm (orbit_stabiliser G X x)
 
 end ActionsAndOrbits
 
@@ -126,7 +162,6 @@ theorem choose_prime_pow_mul_modEq
         have _ : Fact (Nat.Prime p) := ⟨hp⟩
         simpa using
             Choose.choose_pow_mul_pow_mul_modEq_choose_nat (k := n) (a := m) (b := 1) (p := p)
-
 
 end NumberTheory
 
