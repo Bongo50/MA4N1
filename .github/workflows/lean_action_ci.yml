@@ -22,8 +22,9 @@ jobs:
           fetch-depth: 0
 
       - name: Build Lean project
-        run: lake build -j 2
         uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
 
       - name: Generate documentation
         uses: leanprover-community/docgen-action@v1
