@@ -1,10 +1,13 @@
 import MA4N1.Defs
 import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Algebra.Group.Hom.Defs
 import Mathlib.GroupTheory.GroupAction.Basic
+import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.Fintype.Perm
+import Mathlib.Data.Nat.Choose.Lucas
 /-!
 # Lemmas
 
@@ -12,19 +15,21 @@ Lemmas required to prove Sylow's Theorems.
 -/
 namespace MA4N1
 
-section
+section ActionsAndOrbits
 
 variable (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
 
 /-  Proposition 2.16 i) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in theorem action_quotient_isomorphic_to_range :
+omit [Finite X] [Finite G] in
+theorem action_quotient_isomorphic_to_range :
     Nonempty (
         G ⧸ (MulAction.toPermHom G X).ker ≃* (MulAction.toPermHom G X).range
     ) := by
     exact Nonempty.intro (QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X))
 
 /-  Proposition 2.16 i) in the MA3K4 notes, finiteness result-/
-omit [Finite G] in theorem action_index_dvd_factorial :
+omit [Finite G] in
+theorem action_index_dvd_factorial :
     Nat.card (G ⧸ (MulAction.toPermHom G X).ker) ∣ Nat.factorial (Nat.card X) := by
     classical
     let _ : Fintype X := Fintype.ofFinite X
@@ -38,27 +43,49 @@ omit [Finite G] in theorem action_index_dvd_factorial :
             exact Fintype.card_perm
 
 /-  Proposition 2.16 ii) in the MA3K4 notes-/
+omit [Finite X] [Finite G] in
 theorem action_kernel_normal :
     (MulAction.toPermHom G X).ker.Normal := by
-    sorry
+    exact MonoidHom.normal_ker (MulAction.toPermHom G X)
 
 /-  Proposition 2.18 i) in the MA3K4 notes-/
+omit [Finite X] [Finite G] in
 theorem stabiliser_is_subgroup :
     ∀ x : X, MulAction.stabilizer G x ≤ ⊤ := by
-    sorry
+    intro x
+    exact le_top
 
 /-  Proposition 2.18 ii) in the MA3K4 notes-/
+omit [Finite X] [Finite G] in
 theorem intersection_stabilisers_eq_ker_toPermHom :
     (⨅ x: X, MulAction.stabilizer G x) = (MulAction.toPermHom G X).ker := by
-    sorry
+  ext g
+  constructor
+  · exact fun h => by
+      rw [MonoidHom.mem_ker]
+      ext x
+      exact (Subgroup.mem_iInf.mp h x)
+  · exact fun h => by
+      apply Subgroup.mem_iInf.mpr
+      intro x
+      rw [MulAction.mem_stabilizer_iff]
+      have hx := congrArg (fun f : Equiv.Perm X => f x) h
+      exact hx
 
 /-  Theorem 2.19 in the MA3K4 notes-/
+omit [Finite X] [Finite G] in
 theorem orbit_stabiliser
     (x : X) :
     Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
-    sorry
+    let stab := MulAction.stabilizer G x
+    calc
+        Nat.card G = Nat.card (G ⧸ stab) * Nat.card stab := by
+            exact Subgroup.card_eq_card_quotient_mul_card_subgroup stab
+        Nat.card (G ⧸ stab) * Nat.card stab = Nat.card (MulAction.orbit G x) * Nat.card stab := by
+            rw [← Nat.card_congr (MulAction.orbitEquivQuotientStabilizer G x)]
 
 /-  Corollary 2.22 i) in the MA3K4 notes-/
+omit [Finite X] [Finite G] in
 theorem orbit_eq_or_disjoint
     (x y : X) :
     (MulAction.orbit G x = MulAction.orbit G y) ∨
@@ -66,6 +93,7 @@ theorem orbit_eq_or_disjoint
     sorry
 
 /-  Corollary 2.22 ii) in the MA3K4 notes-/
+omit [Finite X] [Finite G] in
 theorem union_orbit_eq_group :
     (⋃ x : X, MulAction.orbit G x) = Set.univ := by
     sorry
@@ -76,29 +104,33 @@ theorem card_orbit_dvd_card_group
     Nat.card (MulAction.orbit G x) ∣ Nat.card G := by
     sorry
 
-end
+end ActionsAndOrbits
 
-section
+section NumberTheory
 
 variable (p : ℕ)
 variable (hp : Nat.Prime p)
 
+include hp
+
 /-  Lemma 3.4 i) in the MA3K4 notes-/
 theorem prime_dvd_choose_of_lt :
-    ∀ i : ℕ, (1 ≤ i ∧  i≤ (p : ℕ) - 1 ) → ((p : ℕ) ∣ Nat.choose (p : ℕ) i) := by
+    ∀ i : ℕ, (1 ≤ i ∧  i≤ p - 1 ) → (p ∣ Nat.choose p i) := by
     sorry
 
 /-  Lemma 3.4 ii) in the MA3K4 notes-/
 theorem choose_prime_pow_mul_modEq
     (n m : ℕ)
-    (hcop : Nat.Coprime m p) :
-    Nat.ModEq (p : ℕ)
-        (Nat.choose ((p : ℕ)^n * m) ((p : ℕ)^n)) m := by
-    sorry
+    (_ : Nat.Coprime m p) :
+    Nat.ModEq p (Nat.choose (p^n * m) (p^n)) m := by
+        have _ : Fact (Nat.Prime p) := ⟨hp⟩
+        simpa using
+            Choose.choose_pow_mul_pow_mul_modEq_choose_nat (k := n) (a := m) (b := 1) (p := p)
 
-end
 
-section
+end NumberTheory
+
+section SylowBasicTheory
 
 variable (p : ℕ)
 variable (hp : Nat.Prime p)
@@ -119,6 +151,6 @@ theorem syl_p_G_finite :
     Set.encard (syl p hp G) ≠ ⊤ := by
     sorry
 
-end
+end SylowBasicTheory
 
 end MA4N1
