@@ -31,6 +31,6 @@ jobs:
           build: true
 
       - name: Generate documentation
-        uses: leanprover-community/docgen-action@v1
+        uses: leanprover-community/docgen-action@main
         with:
-          build-args: "--log-level=warning"
+          build_args: "--log-level=warning"
