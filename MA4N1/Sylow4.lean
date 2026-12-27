@@ -109,7 +109,7 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
         -- The first way is the more direct, following from the number theory lemma (3.4(ii) in MA3K4 notes)
         have cardX_cong_m : Nat.card X ≡ m [MOD p] := by
           rw [Set.powersetCard.card G Gp, ordG]
-          exact choose_prime_pow_mul_modEq p n m hmp
+          exact choose_prime_pow_mul_modEq p hp n m hmp
           done
 
         /- The second way is much longer. We analyse the orbits of left multiplication action by `G` on `X`;
