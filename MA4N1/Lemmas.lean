@@ -7,6 +7,7 @@ import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.Fintype.Perm
+import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.Data.Nat.Choose.Lucas
 /-!
 # Lemmas
@@ -73,7 +74,7 @@ theorem intersection_stabilisers_eq_ker_toPermHom :
       exact hx
 
 /-  Theorem 2.19 in the MA3K4 notes-/
-omit [Finite X] in
+omit [Finite X] [Finite G] in
 theorem orbit_stabiliser
     (x : X) :
     Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
@@ -151,8 +152,33 @@ include hp
 
 /-  Lemma 3.4 i) in the MA3K4 notes-/
 theorem prime_dvd_choose_of_lt :
-    ∀ i : ℕ, (1 ≤ i ∧  i≤ p - 1 ) → (p ∣ Nat.choose p i) := by
-    sorry
+    ∀ i : ℕ, (1 ≤ i ∧ i ≤ p - 1) → (p ∣ Nat.choose p i) := by
+        intro i hi
+        have hi_lt : i < p := by omega
+        have hpi_lt : p - i < p := by omega
+        have hfact : Nat.choose p i * Nat.factorial i * Nat.factorial (p-i) = Nat.factorial p :=  by
+            exact Nat.choose_mul_factorial_mul_factorial (by omega)
+        have hdiv : p ∣ Nat.choose p i * Nat.factorial i * Nat.factorial (p-i) := by
+            calc
+                p ∣ Nat.factorial p := by
+                    refine Nat.dvd_factorial ?_ ?_
+                    · exact Nat.zero_lt_of_lt hi_lt
+                    · exact Nat.le_refl p
+                Nat.factorial p = Nat.choose p i * Nat.factorial i * Nat.factorial (p-i) := by
+                    exact Eq.symm (hfact)
+        have hfact_div : ∀ n : ℕ, n < p → ¬ p ∣ Nat.factorial n := by
+            intro n hn div
+            have hle : p ≤ n := (Nat.Prime.dvd_factorial hp).mp div
+            omega
+        cases hp.dvd_mul.mp hdiv with
+        | inl hleft =>
+            cases hp.dvd_mul.mp hleft with
+            | inl hchoose =>
+                exact hchoose
+            | inr hleft =>
+                exact False.elim (hfact_div i hi_lt hleft)
+        | inr hright =>
+            exact False.elim (hfact_div (p-i) hpi_lt hright)
 
 /-  Lemma 3.4 ii) in the MA3K4 notes-/
 theorem choose_prime_pow_mul_modEq
