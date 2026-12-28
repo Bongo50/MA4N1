@@ -260,10 +260,24 @@ theorem exists_sylow_subgroup_eq_comap_conj
 /-  This is not stated in the MA3K4 notes, but is a theorem/result we thought would be useful to
     have anyways. This is stating that |Syl_p(G)| < ∞, which allows us to permit using Nat.card
     for cardinality results without worrying about the infinite case.
+
+    We prove this by:
+    - defining an injection from Syl_p(G) to the powerset of G
+    - since G is finite, this powerset is also finite
+    - deducing via the injection that Syl_p(G) is finite
 -/
 theorem syl_p_G_finite :
     (syl p hp G).encard ≠ ⊤ := by
-    sorry
+        let s := Set (SylowPSubgroup p hp G)
+        let f := fun H : SylowPSubgroup p hp G => (H.carrier : Set G)
+        have h : Function.Injective f := by
+            intro A B hab
+            apply SylowPSubgroup.ext
+            exact Filter.principal_eq_iff_eq.mp (congrArg Filter.principal hab)
+        have I : Finite (SylowPSubgroup p hp G) := by
+            exact Finite.of_injective f h
+        refine Set.encard_ne_top_iff.mpr ?_
+        exact Set.toFinite (syl p hp G)
 
 end SylowBasicTheory
 
