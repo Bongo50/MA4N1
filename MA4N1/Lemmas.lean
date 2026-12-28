@@ -18,20 +18,30 @@ namespace MA4N1
 
 section ActionsAndOrbits
 
-variable (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
+variable (G X : Type*) [Group G] [MulAction G X] [Finite X]
 
-/-  Proposition 2.16 i) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
+/-  Proposition 2.16 i) in the MA3K4 notes
+    This states that the group G ⧸ ker (G, X, ·) is isomorphic to a certain subgroup of Sym(X), the
+    set of all bijections.
+
+    Below is proof of a slightly different statement - here, I am showing that the set of
+    isomorphisms between G ⧸ Ker (G, X, ·) and Im (G, X, ·) is non-empty. This is equivalent to at
+    least one isomorphism existing, which is the same as both groups being isomorphic.
+
+    Finally, it is trivially the case that Im (G, X, ·) is a subgroup of Sym(X).
+-/
+omit [Finite X] in
 theorem action_quotient_isomorphic_to_range :
     Nonempty (
         G ⧸ (MulAction.toPermHom G X).ker ≃* (MulAction.toPermHom G X).range
     ) := by
     exact Nonempty.intro (QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X))
 
-/-  Proposition 2.16 i) in the MA3K4 notes, finiteness result-/
-omit [Finite G] in
+/-  Proposition 2.16 i) in the MA3K4 notes, finiteness result
+    This states that the order of the group G ⧸ Ker (G, X, ·) divides |X|!.
+-/
 theorem action_index_dvd_factorial :
-    Nat.card (G ⧸ (MulAction.toPermHom G X).ker) ∣ Nat.factorial (Nat.card X) := by
+    Nat.card (G ⧸ (MulAction.toPermHom G X).ker) ∣ (Nat.card X).factorial := by
     classical
     let _ : Fintype X := Fintype.ofFinite X
     let f := QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X)
@@ -39,25 +49,32 @@ theorem action_index_dvd_factorial :
     calc
         Nat.card (MulAction.toPermHom G X).range ∣ Nat.card (Equiv.Perm X) := by
             exact Subgroup.card_subgroup_dvd_card (MulAction.toPermHom G X).range
-        Nat.card (Equiv.Perm X) = Nat.factorial (Nat.card X) := by
+        Nat.card (Equiv.Perm X) = (Nat.card X).factorial := by
             rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
             exact Fintype.card_perm
 
-/-  Proposition 2.16 ii) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
+/-  Proposition 2.16 ii) in the MA3K4 notes
+    This states that Ker (G, X, ·) is normal in Sym(X).
+-/
+omit [Finite X] in
 theorem action_kernel_normal :
     (MulAction.toPermHom G X).ker.Normal := by
     exact MonoidHom.normal_ker (MulAction.toPermHom G X)
 
-/-  Proposition 2.18 i) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
-theorem stabiliser_is_subgroup :
-    ∀ x : X, MulAction.stabilizer G x ≤ ⊤ := by
-    intro x
+/-  Proposition 2.18 i) in the MA3K4 notes
+    This states that the stabiliser of a group action Stab_G(x) is a subgroup of G for any x∈X.
+
+    This proof follows from definitions due to how Mathlib defines Stab_G(x).
+-/
+omit [Finite X] in
+theorem stabiliser_is_subgroup (x : X) :
+    MulAction.stabilizer G x ≤ ⊤ := by
     exact le_top
 
-/-  Proposition 2.18 ii) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
+/-  Proposition 2.18 ii) in the MA3K4 notes
+    This states that the intersection of all the stabilisers is equal to Ker (G,X,·).
+-/
+omit [Finite X] in
 theorem intersection_stabilisers_eq_ker_toPermHom :
     (⨅ x: X, MulAction.stabilizer G x) = (MulAction.toPermHom G X).ker := by
   ext g
@@ -73,10 +90,16 @@ theorem intersection_stabilisers_eq_ker_toPermHom :
       have hx := congrArg (fun f : Equiv.Perm X => f x) h
       exact hx
 
-/-  Theorem 2.19 in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
-theorem orbit_stabiliser
-    (x : X) :
+/-  Theorem 2.19 in the MA3K4 notes
+    This states that |G| = |Orb_G(x)| · |Stab_G(x)|, where x∈X.
+
+    Finiteness of X is not necessary since the theorem only depends on a single element inside X.
+
+    Finiteness of G is not necessary since G being infinite means that either Orb_G(x) or Stab_G(x)
+    isn't finite. Hence, we have both sides being equal to 0 by definition.
+-/
+omit [Finite X] in
+theorem orbit_stabiliser (x : X) :
     Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
     let stab := MulAction.stabilizer G x
     calc
@@ -85,8 +108,10 @@ theorem orbit_stabiliser
         Nat.card (G ⧸ stab) * Nat.card stab = Nat.card (MulAction.orbit G x) * Nat.card stab := by
             rw [← Nat.card_congr (MulAction.orbitEquivQuotientStabilizer G x)]
 
-/-  Corollary 2.22 i) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
+/-  Corollary 2.22 i) in the MA3K4 notes
+    This states that any two orbits Orb_G(x) and Orb_G(y) are either equal, or must be disjoint.
+-/
+omit [Finite X] in
 theorem orbit_eq_or_disjoint
     (x y : X) :
     (MulAction.orbit G x = MulAction.orbit G y) ∨
@@ -116,8 +141,13 @@ theorem orbit_eq_or_disjoint
             rw [mul_smul, mul_smul, hg_1, ← hg_2, inv_smul_smul]
             exact ha
 
-/-  Corollary 2.22 ii) in the MA3K4 notes-/
-omit [Finite X] [Finite G] in
+/-  Corollary 2.22 ii) in the MA3K4 notes
+    This states that the set {Orb_G(x) : x∈X} forms a partition of X.
+
+    Below, we prove that the union of Orb_G(x) is equal to X. Then, using the above theorem that
+    orbits are either equal or disjoint allows us to deduce this partition property.
+-/
+omit [Finite X] in
 theorem union_orbit_eq_group :
     (⋃ x : X, MulAction.orbit G x) = Set.univ := by
     ext y
@@ -129,7 +159,16 @@ theorem union_orbit_eq_group :
         refine ⟨y, ?_⟩
         exact ⟨1, one_smul G y⟩
 
-/-  Corollary 2.22 iii) in the MA3K4 notes-/
+/-  Corollary 2.22 iii) in the MA3K4 notes
+    This states that |Orb_G(x)| divides |G|.
+
+    Finiteness of X is not necessary since the theorem only depends on a single element inside X.
+    X does not need to be non-empty either, since the theorem requires an element to be passed in
+    and this cannot happen if X is the empty set.
+
+    Finiteness of G is not necessary since G being infinite means that Nat.card G = 0, so the
+    result trivially holds.
+-/
 omit [Finite X] in
 theorem card_orbit_dvd_card_group
     (x : X) :
@@ -150,23 +189,25 @@ variable (hp : Nat.Prime p)
 
 include hp
 
-/-  Lemma 3.4 i) in the MA3K4 notes-/
+/-  Lemma 3.4 i) in the MA3K4 notes
+    This states that a prime p divides p choose i where 0 < i < p.
+-/
 theorem prime_dvd_choose_of_lt :
     ∀ i : ℕ, (1 ≤ i ∧ i ≤ p - 1) → (p ∣ Nat.choose p i) := by
         intro i hi
         have hi_lt : i < p := by omega
         have hpi_lt : p - i < p := by omega
-        have hfact : Nat.choose p i * Nat.factorial i * Nat.factorial (p-i) = Nat.factorial p :=  by
+        have hfact : Nat.choose p i * i.factorial * (p-i).factorial = p.factorial :=  by
             exact Nat.choose_mul_factorial_mul_factorial (by omega)
-        have hdiv : p ∣ Nat.choose p i * Nat.factorial i * Nat.factorial (p-i) := by
+        have hdiv : p ∣ Nat.choose p i * i.factorial * (p-i).factorial := by
             calc
-                p ∣ Nat.factorial p := by
+                p ∣ p.factorial := by
                     refine Nat.dvd_factorial ?_ ?_
                     · exact Nat.zero_lt_of_lt hi_lt
                     · exact Nat.le_refl p
-                Nat.factorial p = Nat.choose p i * Nat.factorial i * Nat.factorial (p-i) := by
+                p.factorial = Nat.choose p i * i.factorial * (p-i).factorial := by
                     exact Eq.symm (hfact)
-        have hfact_div : ∀ n : ℕ, n < p → ¬ p ∣ Nat.factorial n := by
+        have hfact_div : ∀ n : ℕ, n < p → ¬ p ∣ n.factorial := by
             intro n hn div
             have hle : p ≤ n := (Nat.Prime.dvd_factorial hp).mp div
             omega
@@ -180,7 +221,14 @@ theorem prime_dvd_choose_of_lt :
         | inr hright =>
             exact False.elim (hfact_div (p-i) hpi_lt hright)
 
-/-  Lemma 3.4 ii) in the MA3K4 notes-/
+/-  Lemma 3.4 ii) in the MA3K4 notes
+    This states that p^n * m choose p^n is congruent to m (mod p) whenever p is prime and
+    m and p are coprime.
+
+    To prove this, we use a more general theorem from Nat.Choose.Lucas, which does not require the
+    coprime assumption. However, we have elected to keep the coprime assumption in the theorem
+    statement anyway to more closely match the MA3K4 notes.
+-/
 theorem choose_prime_pow_mul_modEq
     (n m : ℕ)
     (_ : Nat.Coprime m p) :
@@ -197,9 +245,10 @@ variable (p : ℕ)
 variable (hp : Nat.Prime p)
 variable (G : Type*) [Finite G] [Group G]
 
-/-  Proposition 3.6
-    For a finite group `G`, a subgoup `H`, and a Sylow `p`-subgroup of `G`,
-    we find that for some `g∈G` we have `H ∩ gPg⁻¹` is a Sylow `p`-subgroup of `H`-/
+/-  Proposition 3.6 in the MA3K4 notes
+    For a finite group G, a subgoup H, and a Sylow p-subgroup of G, we find that for some g∈G we
+    have H ∩ gPg⁻¹ is a Sylow p-subgroup of H.
+-/
 theorem exists_sylow_subgroup_eq_comap_conj
     (H : Subgroup G)
     (P : SylowPSubgroup p hp G) :
@@ -208,6 +257,10 @@ theorem exists_sylow_subgroup_eq_comap_conj
             Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
     sorry
 
+/-  This is not stated in the MA3K4 notes, but is a theorem/result we thought would be useful to
+    have anyways. This is stating that |Syl_p(G)| < ∞, which allows us to permit using Nat.card
+    for cardinality results without worrying about the infinite case.
+-/
 theorem syl_p_G_finite :
     Set.encard (syl p hp G) ≠ ⊤ := by
     sorry
