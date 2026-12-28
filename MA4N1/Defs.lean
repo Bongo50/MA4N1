@@ -61,6 +61,23 @@ theorem Psubgroup_card_eq_maxPDivisor
     have : Nat.card ↥H.toSubgroup = Nat.card ↑H.carrier := by rfl
     rw [this, hn, Nat.factorization_pow_self hp]
 
+/-  Extensionality theorem, allowing us to prove two PSubgroups are equal whenever
+    their sets are equal.
+-/
+theorem PSubgroup.ext
+  {p : ℕ}
+  {hp : Nat.Prime p}
+  {G : Type*} [Finite G] [Group G]
+  (A B : PSubgroup p hp G)
+  (h : A.carrier = B.carrier) :
+  A = B := by
+    cases A with
+    | mk A hA =>
+      cases B with
+      | mk B hB =>
+        have hAB : A = B := SetLike.coe_injective h
+        subst B
+        congr
 
 /-- For `p` prime, a Sylow `p`-subgroup of a group `G` is a subgroup of order `maxPDivisor p G` -/
 structure SylowPSubgroup
@@ -101,7 +118,25 @@ instance
   : CoeSort (SylowPSubgroup p hp G) (Subgroup G) where
     coe P := P.toSubgroup
 
-
+/-  Extensionality theorem, allowing us to prove two SylowPSubgroups are equal whenever
+    their sets are equal.
+-/
+theorem SylowPSubgroup.ext
+  {p : ℕ}
+  {hp : Nat.Prime p}
+  {G : Type*} [Finite G] [Group G]
+  (A B : SylowPSubgroup p hp G)
+  (h : A.carrier = B.carrier) :
+  A = B := by
+    cases A with
+    | mk A hA =>
+      cases B with
+      | mk B hB =>
+        have hAB : A = B := by
+          apply PSubgroup.ext
+          exact h
+        subst B
+        congr
 
 /-- For a group `G` and a prime `p`, `syl p hp G` is the set of all Sylow `p`-subgroups of `G` -/
 def syl
