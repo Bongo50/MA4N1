@@ -12,7 +12,8 @@ set_option linter.unusedTactic false
 namespace MA4N1
 assert_not_exists Sylow
 
-/-- For a finite group `G` and prime `p`, then `0 < Nat.card (syl p hp G)`-/
+/-  For a finite group `G` and prime `p`, then `0 < Nat.card (syl p hp G)`
+-/
 theorem card_syl_pos (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime p)
         : 0 < Nat.card (syl p hp G) := by
         let n := Nat.card (syl p hp G)
@@ -21,8 +22,12 @@ theorem card_syl_pos (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime 
         have hn : 0 < n := by
           by_contra h
           have : n = 0 := Nat.eq_zero_of_not_pos h
-          have : n ≡ 0 [MOD p] := by exact Nat.ModEq.symm (Nat.ModEq.of_mul_right p (congrFun (congrArg HMod.hMod (id (Eq.symm this))) (p * p)))
-          have : 1 ≡ 0 [MOD p] := by exact Nat.ModEq.symm (Nat.ModEq.trans (id (Nat.ModEq.symm this)) sylow)
+          have : n ≡ 0 [MOD p] := by
+            exact Nat.ModEq.symm (Nat.ModEq.of_mul_right p (
+              congrFun (congrArg HMod.hMod (id (Eq.symm this))) (p * p)
+              ))
+          have : 1 ≡ 0 [MOD p] := by
+            exact Nat.ModEq.symm (Nat.ModEq.trans (id (Nat.ModEq.symm this)) sylow)
           rw [Nat.modEq_zero_iff_dvd] at this
           have hhhp : p ≤ 1 := by exact (Nat.Prime.dvd_factorial hp).mp this
           clear * - hhp hhhp
@@ -30,7 +35,7 @@ theorem card_syl_pos (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime 
         exact hn
         done
 
-/-- For a finite group `G` and prime `p`, then there exists an element of `syl p hp G`,
+/-  For a finite group `G` and prime `p`, then there exists an element of `syl p hp G`,
      i.e. a Sylow `p`-subgroup of `G`
 -/
 theorem sylow1 (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime p)

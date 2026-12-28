@@ -92,8 +92,8 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
             clear * - hp n ordG
             have n_add_one_leq_n : n+1 ≤ (Nat.card G).factorization p:= by
               refine (Nat.Prime.pow_dvd_iff_le_factorization hp ?_).mp ?_
-              exact Ne.symm (NeZero.ne' (Nat.card G))
-              exact Dvd.intro c (Eq.symm ordG)
+              · exact Ne.symm (NeZero.ne' (Nat.card G))
+              · exact Dvd.intro c (Eq.symm ordG)
             subst n
             have contra : 1 ≤ 0 := by exact Nat.add_le_add_iff_left.mp n_add_one_leq_n
             exact Nat.not_succ_le_zero 0 contra
@@ -106,14 +106,18 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
            we compute its cardinality mod p in two ways -/
         let X := Set.powersetCard G Gp
 
-        -- The first way is the more direct, following from the number theory lemma (3.4(ii) in MA3K4 notes)
+        /-  The first way is the more direct, following from the number theory lemma
+            (3.4(ii) in MA3K4 notes)
+        -/
         have cardX_cong_m : Nat.card X ≡ m [MOD p] := by
           rw [Set.powersetCard.card G Gp, ordG]
           exact choose_prime_pow_mul_modEq p hp n m hmp
           done
 
-        /- The second way is much longer. We analyse the orbits of left multiplication action by `G` on `X`;
-           the MulAction instance for this has already been done in Mathlib -/
+        /-  The second way is much longer. We analyse the orbits of left multiplication action by
+            `G` on `X`;
+            the MulAction instance for this has already been done in Mathlib
+        -/
         #check MulAction G X
         -- Again we deduce Fintype instances from the fact our types are finite
         have := Fintype.ofFinite (Quotient (MulAction.orbitRel G ↑X))
@@ -147,7 +151,8 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
 
 
 
-        have S_and_T_orbs_eq : ∀ S ∈ X, ∀ T ∈ MulAction.orbit G S, MulAction.orbit G S = MulAction.orbit G T := by
+        have S_and_T_orbs_eq :
+        ∀ S ∈ X, ∀ T ∈ MulAction.orbit G S, MulAction.orbit G S = MulAction.orbit G T := by
           intro S hS T hT
           exact Eq.symm (MulAction.orbit_eq_iff.mpr hT)
           done
@@ -169,7 +174,9 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
           sorry
 
         -- We have 2 main claims to prove wrt `R`
-        -- Claim 1: For any orbit `Orb_G(S)` in `R`, `Stab_G(S)` = `S` (and hence `S` is a Sylow p-subgroup)
+        /-  Claim 1: For any orbit `Orb_G(S)` in `R`, `Stab_G(S)` = `S`
+            (and hence `S` is a Sylow p-subgroup)
+        -/
         have T_OrbT_mem_R_eq_Stab (T : Finset G) (hT : T ∈ SetT) (hOrbitT : MulAction.orbit G T ∈ R)
              : (MulAction.stabilizer G T).carrier = T := by
              rw [← Set.subset_iff_eq_of_ncard_le ?_ ?_]
@@ -182,7 +189,9 @@ theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
                have : g * 1 ∈ g • T := by exact (Finset.mul_mem_smul_finset_iff g).mpr this_5
                exact Finset.mem_coe.mpr this
                done
-             · have z : Nat.card G = Nat.card (MulAction.orbit G T) * Nat.card (MulAction.stabilizer G T) := by sorry
+             · have z :
+              Nat.card G = Nat.card (MulAction.orbit G T) * Nat.card (MulAction.stabilizer G T) := by
+                sorry
                have aaa := hOrbitT.2
                have : ¬p ∣ Nat.card (MulAction.orbit G T) := by exact Not.imp aaa fun a ↦ a
                have : ¬p ∣ Nat.card G / Nat.card (MulAction.stabilizer G T) := by sorry

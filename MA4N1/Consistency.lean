@@ -13,7 +13,7 @@ namespace MA4N1_consistency
 section
 
 variable (p : ℕ)
-variable (hp : Nat.Prime p)
+variable (hp : p.Prime)
 variable (G : Type*) [Finite G] [Group G]
 
 /-  Showing that our definition of a `p`-subgroup is equivalent to the Mathlib one-/
@@ -34,7 +34,7 @@ def PSubgroup.fromIsPGroup
   (H : Subgroup G)
   (hq : IsPGroup p H) :
   MA4N1.PSubgroup p hp G := by
-  have _ : Fact (Nat.Prime p) := ⟨hp⟩
+  have _ : Fact (p.Prime) := ⟨hp⟩
   have order : ∃ n : ℕ, Nat.card H = p^n := hq.exists_card_eq
   exact  {
       carrier := H.carrier
@@ -48,7 +48,7 @@ def PSubgroup.fromIsPGroup
 theorem Sylow_if_SylowPSubgroup
   (S : MA4N1.SylowPSubgroup p hp G) :
   (∃ P : Sylow p G, P.toSubgroup = S) := by
-  have _ : Fact (Nat.Prime p) := ⟨hp⟩
+  have _ : Fact p.Prime := ⟨hp⟩
   /- Sylow.ofCard just a constructor of Sylow p groups, given a subgroup with correct cardinality.
 
   Basically are constructing an object P of the correct type, and then doing separate proofs of:
@@ -62,10 +62,10 @@ theorem Sylow_if_SylowPSubgroup
 theorem SylowPSubgroup_if_Sylow
   (S : Sylow p G) :
   (∃ P : MA4N1.SylowPSubgroup p hp G, P.toSubgroup = S) := by
-  have _ : Fact (Nat.Prime p) := ⟨hp⟩
+  have _ : Fact p.Prime := ⟨hp⟩
   let P : MA4N1.PSubgroup p hp G := by
     exact PSubgroup.fromIsPGroup p hp G S.toSubgroup (Sylow.isPGroup' S)
-  have hcard : Nat.card P.carrier = MA4N1.maxPDivisor p hp G := by
+  have hcard : P.carrier.ncard = MA4N1.maxPDivisor p hp G := by
     change Nat.card S.toSubgroup = MA4N1.maxPDivisor p hp G
     exact Sylow.card_eq_multiplicity S
   refine ⟨MA4N1.SylowPSubgroup.fromPSubgroup p hp G P hcard, ?_⟩

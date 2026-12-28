@@ -100,7 +100,7 @@ theorem intersection_stabilisers_eq_ker_toPermHom :
 -/
 omit [Finite X] in
 theorem orbit_stabiliser (x : X) :
-    Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
+    Nat.card G = (MulAction.orbit G x).ncard * Nat.card (MulAction.stabilizer G x) := by
     let stab := MulAction.stabilizer G x
     calc
         Nat.card G = Nat.card (G ⧸ stab) * Nat.card stab := by
@@ -175,10 +175,10 @@ theorem card_orbit_dvd_card_group
     Nat.card (MulAction.orbit G x) ∣ Nat.card G := by
     let orb := MulAction.orbit G x
     calc
-        Nat.card orb ∣ Nat.card orb * Nat.card (MulAction.stabilizer G x) := by
-            exact Nat.dvd_mul_right (Nat.card orb) (Nat.card (MulAction.stabilizer G x))
-        Nat.card orb * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
-            exact Eq.symm (orbit_stabiliser G X x)
+        orb.ncard ∣ orb.ncard * Nat.card (MulAction.stabilizer G x) := by
+            exact Nat.dvd_mul_right orb.ncard (Nat.card (MulAction.stabilizer G x))
+        orb.ncard * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
+            exact (orbit_stabiliser G X x).symm
 
 end ActionsAndOrbits
 
@@ -193,20 +193,20 @@ include hp
     This states that a prime p divides p choose i where 0 < i < p.
 -/
 theorem prime_dvd_choose_of_lt :
-    ∀ i : ℕ, (1 ≤ i ∧ i ≤ p - 1) → (p ∣ Nat.choose p i) := by
+    ∀ i : ℕ, (1 ≤ i ∧ i ≤ p - 1) → (p ∣ p.choose i) := by
         intro i hi
         have hi_lt : i < p := by omega
         have hpi_lt : p - i < p := by omega
-        have hfact : Nat.choose p i * i.factorial * (p-i).factorial = p.factorial :=  by
+        have hfact : (p.choose i) * i.factorial * (p-i).factorial = p.factorial :=  by
             exact Nat.choose_mul_factorial_mul_factorial (by omega)
-        have hdiv : p ∣ Nat.choose p i * i.factorial * (p-i).factorial := by
+        have hdiv : p ∣ (p.choose i) * i.factorial * (p-i).factorial := by
             calc
                 p ∣ p.factorial := by
                     refine Nat.dvd_factorial ?_ ?_
                     · exact Nat.zero_lt_of_lt hi_lt
                     · exact Nat.le_refl p
-                p.factorial = Nat.choose p i * i.factorial * (p-i).factorial := by
-                    exact Eq.symm (hfact)
+                p.factorial = p.choose i * i.factorial * (p-i).factorial := by
+                    exact hfact.symm
         have hfact_div : ∀ n : ℕ, n < p → ¬ p ∣ n.factorial := by
             intro n hn div
             have hle : p ≤ n := (Nat.Prime.dvd_factorial hp).mp div
@@ -217,9 +217,9 @@ theorem prime_dvd_choose_of_lt :
             | inl hchoose =>
                 exact hchoose
             | inr hleft =>
-                exact False.elim (hfact_div i hi_lt hleft)
+                exact (hfact_div i hi_lt hleft).elim
         | inr hright =>
-            exact False.elim (hfact_div (p-i) hpi_lt hright)
+            exact (hfact_div (p-i) hpi_lt hright).elim
 
 /-  Lemma 3.4 ii) in the MA3K4 notes
     This states that p^n * m choose p^n is congruent to m (mod p) whenever p is prime and
@@ -231,9 +231,9 @@ theorem prime_dvd_choose_of_lt :
 -/
 theorem choose_prime_pow_mul_modEq
     (n m : ℕ)
-    (_ : Nat.Coprime m p) :
-    Nat.ModEq p (Nat.choose (p^n * m) (p^n)) m := by
-        have _ : Fact (Nat.Prime p) := ⟨hp⟩
+    (_ : m.Coprime p) :
+    Nat.ModEq p ((p^n * m).choose (p^n)) m := by
+        have _ : Fact (p.Prime) := ⟨hp⟩
         simpa using
             Choose.choose_pow_mul_pow_mul_modEq_choose_nat (k := n) (a := m) (b := 1) (p := p)
 
@@ -242,7 +242,7 @@ end NumberTheory
 section SylowBasicTheory
 
 variable (p : ℕ)
-variable (hp : Nat.Prime p)
+variable (hp : p.Prime)
 variable (G : Type*) [Finite G] [Group G]
 
 /-  Proposition 3.6 in the MA3K4 notes
@@ -262,7 +262,7 @@ theorem exists_sylow_subgroup_eq_comap_conj
     for cardinality results without worrying about the infinite case.
 -/
 theorem syl_p_G_finite :
-    Set.encard (syl p hp G) ≠ ⊤ := by
+    (syl p hp G).encard ≠ ⊤ := by
     sorry
 
 end SylowBasicTheory
