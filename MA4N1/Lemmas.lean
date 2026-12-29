@@ -4,6 +4,7 @@ import Mathlib.Algebra.Group.Hom.Defs
 import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.Fintype.Perm
@@ -245,30 +246,17 @@ variable (p : ℕ)
 variable (hp : p.Prime)
 variable (G : Type*) [Finite G] [Group G]
 
-/-  Proposition 3.6 in the MA3K4 notes
-    For a finite group G, a subgoup H, and a Sylow p-subgroup of G, we find that for some g∈G we
-    have H ∩ gPg⁻¹ is a Sylow p-subgroup of H.
--/
-theorem exists_sylow_subgroup_eq_comap_conj
-    (H : Subgroup G)
-    (P : SylowPSubgroup p hp G) :
-    ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
-        (Q : Subgroup H) =
-            Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
-    sorry
-
 /-  This is not stated in the MA3K4 notes, but is a theorem/result we thought would be useful to
     have anyways. This is stating that |Syl_p(G)| < ∞, which allows us to permit using Nat.card
     for cardinality results without worrying about the infinite case.
 
     We prove this by:
-    - defining an injection from Syl_p(G) to the powerset of G
-    - since G is finite, this powerset is also finite
-    - deducing via the injection that Syl_p(G) is finite
+    [x] defining an injection from Syl_p(G) to the powerset of G
+    [x] since G is finite, this powerset is also finite
+    [x] deducing via the injection that Syl_p(G) is finite
 -/
 theorem syl_p_G_finite :
     (syl p hp G).encard ≠ ⊤ := by
-        let s := Set (SylowPSubgroup p hp G)
         let f := fun H : SylowPSubgroup p hp G => (H.carrier : Set G)
         have h : Function.Injective f := by
             intro A B hab
@@ -278,6 +266,78 @@ theorem syl_p_G_finite :
             exact Finite.of_injective f h
         refine Set.encard_ne_top_iff.mpr ?_
         exact Set.toFinite (syl p hp G)
+
+/-  Proposition 3.6 in the MA3K4 notes
+    For a finite group G, a subgoup H, and a Sylow p-subgroup of G, we find that for some g∈G we
+    have H ∩ gPg⁻¹ is a Sylow p-subgroup of H.
+
+    need to show:
+    [x] h ∈ conj g P ↔ h • (g • P) = g • P
+    [x] use this to show that Stab_H(xP) = H ∩ (x • P • x⁻¹)
+
+    [ ] |X| = |G : P|
+    [ ] since P is Sylow p-subgroup, p and |X| are coprime
+    [ ] choose/enumerate the distinct elements in X, x_1 • P, ⊡ x_n • P
+    [ ] show that |X| = ∑ |Orb_H(x_i • P)|
+    [ ] deduce via coprime that there must exist one orbit not divisible by p
+
+    [ ] let Q = Stab_H(x_i • P) = H ∩ x_i • P • x_i⁻¹
+    [ ] show Q is a p-subgroup
+    [ ] show |H : Q| is not divisible by p
+    [ ] deduce that Q is a Sylow p-subgroup of H
+-/
+
+open scoped Pointwise
+
+/-  First result. Showing that h ∈ conj g P ↔ h • (g • P) = g • P.
+-/
+lemma mem_conj_iff_fixes_coset
+    {G : Type*} [Finite G] [Group G]
+    (h g : G)
+    (P : Subgroup G) :
+    h ∈ (conj g P) ↔ h • (g • (P : Set G)) = g • P := by
+    rw [conj, Subgroup.mem_map]
+    constructor
+    · exact fun ⟨x, hx⟩ => by
+        change x ∈ P ∧ g * x * g⁻¹ = h at hx
+        rcases hx with ⟨hx, rfl⟩
+        simp only [mul_smul]
+        rw [inv_smul_smul, leftCoset_mem_leftCoset]
+        exact hx
+    · exact fun hy => by
+        symm at hy
+        rw [leftCoset_assoc, leftCoset_eq_iff, ← mul_assoc] at hy
+        use g⁻¹ * h * g
+        change g⁻¹ * h * g ∈ P ∧ g * (g⁻¹ * h * g) * g⁻¹ = h
+        refine And.intro hy ?_
+        rw [← mul_assoc, ← mul_assoc]
+        simp
+
+/-  Second result. Showing that Stab_H(xP) = H ∩ (x • P • x⁻¹).
+-/
+lemma stabiliser_eq_conj
+    {G : Type*} [Finite G] [Group G]
+    (g : G)
+    (H P : Subgroup G) :
+    { h : G | h ∈ H ∧
+        h • (g • (P : Set G)) = g • (P : Set G)
+    } = (H : Set G) ∩ (conj g P) := by
+        ext h
+        simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
+        constructor
+        · exact fun ⟨h1, h2⟩ => by
+            exact And.intro h1 ((mem_conj_iff_fixes_coset h g P).mpr h2)
+        · exact fun ⟨h1, h2⟩ => by
+            exact And.intro h1 ((mem_conj_iff_fixes_coset h g P).mp h2)
+
+theorem exists_sylow_subgroup_eq_comap_conj
+    (H : Subgroup G)
+    (P : SylowPSubgroup p hp G) :
+    ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
+        (Q : Subgroup H) =
+            Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
+        let X : Set (Set G) := {g • (P : Set G) | g : G}
+        sorry
 
 end SylowBasicTheory
 
