@@ -14,13 +14,14 @@ All definitions are specialized to finite groups.
 
 namespace MA4N1
 
+section PSubgroups
+
 /-- For a group `G` and a prime `p`, the value of `|G|_p` -/
 noncomputable def maxPDivisor
   (p : ℕ)
   (_hp : Nat.Prime p)
   (G : Type*) [Finite G] [Group G] : ℕ :=
   p ^ ((Nat.card G).factorization p)
-
 
 
 /-- For `p` prime, a `p`-subgroup of a group `G` is a subgroup of order `p^n` for some `n` -/
@@ -61,9 +62,8 @@ theorem Psubgroup_card_eq_maxPDivisor
     have : Nat.card ↥H.toSubgroup = Nat.card ↑H.carrier := by rfl
     rw [this, hn, Nat.factorization_pow_self hp]
 
-/-  Extensionality theorem, allowing us to prove two PSubgroups are equal whenever
-    their sets are equal.
--/
+/-- Extensionality theorem, allowing us to prove two PSubgroups are equal whenever their sets are
+    equal. -/
 theorem PSubgroup.ext
   {p : ℕ}
   {hp : Nat.Prime p}
@@ -78,6 +78,10 @@ theorem PSubgroup.ext
         have hAB : A = B := SetLike.coe_injective h
         subst B
         congr
+
+end PSubgroups
+
+section SylowPSubgroups
 
 /-- For `p` prime, a Sylow `p`-subgroup of a group `G` is a subgroup of order `maxPDivisor p G` -/
 structure SylowPSubgroup
@@ -118,9 +122,8 @@ instance
   : CoeSort (SylowPSubgroup p hp G) (Subgroup G) where
     coe P := P.toSubgroup
 
-/-  Extensionality theorem, allowing us to prove two SylowPSubgroups are equal whenever
-    their sets are equal.
--/
+/-- Extensionality theorem, allowing us to prove two SylowPSubgroups are equal whenever their sets
+    are equal. -/
 theorem SylowPSubgroup.ext
   {p : ℕ}
   {hp : Nat.Prime p}
@@ -145,6 +148,9 @@ def syl
   (G : Type*) [Finite G] [Group G] :
   Set (SylowPSubgroup p hp G) := Set.univ
 
+end SylowPSubgroups
+
+section Conjugation
 
 /-- Given an implicit group `G`, the conjugate of a subgroup `H` of `G` is `gHg⁻¹` -/
 def conj {G : Type*} [Group G] (g : G) (H : Subgroup G) : Subgroup G :=
@@ -159,4 +165,5 @@ def SubgroupsConjugate
 
 -- natural lemma from this is SubgroupsConjugate G H K <=> SubgroupsConjugate G K H
 
+end Conjugation
 end MA4N1
