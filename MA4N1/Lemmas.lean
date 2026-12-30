@@ -1,15 +1,21 @@
-import MA4N1.Defs
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.Hom.Defs
-import Mathlib.GroupTheory.GroupAction.Basic
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.GroupTheory.Coset.Basic
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Nat.Choose.Lucas
+module
+
+public import MA4N1.Defs
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Hom.Defs
+public import Mathlib.GroupTheory.GroupAction.Basic
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Coset.Basic
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Nat.Choose.Lucas
+public import Mathlib.Order.Filter.Basic
+
+@[expose] public section
+
 /-!
 # Lemmas
 

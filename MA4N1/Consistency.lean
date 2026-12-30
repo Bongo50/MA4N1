@@ -1,6 +1,8 @@
-import MA4N1.Defs
-import Mathlib.GroupTheory.PGroup
-import Mathlib.GroupTheory.Sylow
+module
+
+public import MA4N1.Defs
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Sylow
 
 /-!
 # Consistency checks
@@ -8,9 +10,9 @@ import Mathlib.GroupTheory.Sylow
 Some consistency checks between our definitions and those in Mathlib.
 -/
 
-namespace MA4N1_consistency
+@[expose] public section
 
-section
+namespace MA4N1_consistency
 
 variable (p : ℕ)
 variable (hp : p.Prime)
@@ -70,7 +72,5 @@ theorem SylowPSubgroup_if_Sylow
     exact Sylow.card_eq_multiplicity S
   refine ⟨MA4N1.SylowPSubgroup.fromPSubgroup p hp G P hcard, ?_⟩
   rfl
-
-end
 
 end MA4N1_consistency

@@ -1,11 +1,16 @@
-import MA4N1.Sylow1
-import MA4N1.Sylow2
-import MA4N1.Sylow3
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.GroupTheory.Subgroup.Simple
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.SpecificGroups.Alternating
+module
+
+public import MA4N1.Sylow1
+public import MA4N1.Sylow2
+public import MA4N1.Sylow3
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.SpecificGroups.Alternating
+
+@[expose] public section
+
 /-!
 # Corollaries
 

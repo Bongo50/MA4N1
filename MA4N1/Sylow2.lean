@@ -1,4 +1,8 @@
-import MA4N1.Lemmas
+module
+
+public import MA4N1.Lemmas
+
+@[expose] public section
 
 /-!
 # Sylow's Second Theorem
