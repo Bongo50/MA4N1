@@ -2,13 +2,14 @@ module
 
 public import MA4N1.Lemmas
 
-@[expose] public section
-
 /-!
 # Sylow's Second Theorem
 
 Sylow's Third Theorem
 -/
+
+@[expose] public section
+
 namespace MA4N1
 
 theorem sylow_two

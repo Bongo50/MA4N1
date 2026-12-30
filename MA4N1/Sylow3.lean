@@ -2,13 +2,14 @@ module
 
 public import MA4N1.Sylow1
 
-@[expose] public section
-
 /-!
 # Sylow's Third Theorem
 
 Sylow's Third Theorem
 -/
+
+@[expose] public section
+
 namespace MA4N1
 
 /-- Sylow's third theorem: for a finite group `G` and a prime `p`, any `p`-subgroup of G is a

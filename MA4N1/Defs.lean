@@ -6,8 +6,6 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Nat.Factorization.Basic
 
-@[expose] public section
-
 /-!
 # Definitions
 
@@ -15,6 +13,8 @@ Definitions required to state Sylow's Theorems.
 
 All definitions are specialized to finite groups.
 -/
+
+@[expose] public section
 
 namespace MA4N1
 

@@ -9,13 +9,14 @@ public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 
-@[expose] public section
-
 /-!
 # Corollaries
 
 Corollaries proved using Sylow's Theorems.
 -/
+
+@[expose] public section
+
 namespace MA4N1
 
 section

@@ -3,14 +3,15 @@ module
 public import MA4N1.Sylow4
 public import Mathlib.Algebra.Group.ModEq
 
-@[expose] public section
-
 /-!
 # Sylow's 1st Theorem
 
 Formalisation of Sylow's 1st theorem;
 for a finite group `G` and prime `p`, then `G` has a Sylow `p`-subgroup
 -/
+
+@[expose] public section
+
 set_option linter.unusedTactic false
 namespace MA4N1
 assert_not_exists Sylow

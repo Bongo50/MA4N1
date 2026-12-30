@@ -8,9 +8,6 @@ public import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination -- for Mu
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset -- Finset.mulActionFinset
 public import Mathlib.GroupTheory.GroupAction.CardCommute
 
-@[expose] public section
-
-
 /-!
 # Sylow's 4th Theorem
 
@@ -54,6 +51,8 @@ MulAction.orbit_eq_iff
 OTHER THOUGHTS:
 OPEN CLASSICAL?
 -/
+
+@[expose] public section
 
 variable (G : Type*) [Finite G] [Group G]
 /- In the proof we wish to use the left multiplication action of `G` on a set of subsets

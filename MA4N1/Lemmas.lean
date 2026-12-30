@@ -14,13 +14,14 @@ public import Mathlib.Data.Nat.Prime.Factorial
 public import Mathlib.Data.Nat.Choose.Lucas
 public import Mathlib.Order.Filter.Basic
 
-@[expose] public section
-
 /-!
 # Lemmas
 
 Lemmas required to prove Sylow's Theorems.
 -/
+
+@[expose] public section
+
 namespace MA4N1
 
 section ActionsAndOrbits
