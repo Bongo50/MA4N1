@@ -1,4 +1,3 @@
-import MA4N1.Lemmas
 import MA4N1.Sylow1
 
 /-!
