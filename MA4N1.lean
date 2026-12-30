@@ -5,5 +5,5 @@ import MA4N1.Defs
 import MA4N1.Lemmas
 import MA4N1.Sylow1
 import MA4N1.Sylow2
-import MA4N1 Sylow3
-import MA4N1 Sylow4
+import MA4N1.Sylow3
+import MA4N1.Sylow4
