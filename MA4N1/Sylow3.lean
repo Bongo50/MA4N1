@@ -21,7 +21,7 @@ theorem sylow_three
   (H : PSubgroup p hp G) :
   ∃ (P : SylowPSubgroup p hp G), ((H : Subgroup G) ≤ (P : Subgroup G)) := by
     -- use Sylow 1 to get an initial Sylow `p`-subgroup of `G`
-    choose P' _ using sylow1 G p hp
+    choose P' _ using sylow_one G p hp
     -- use the key lemma to obtain `Q = H ∩ gPg⁻¹`, a Sylow `p`-subgroup of `H`
     have lem := exists_sylow_subgroup_eq_comap_conj p hp G H P'
     choose g Q hQ using lem
