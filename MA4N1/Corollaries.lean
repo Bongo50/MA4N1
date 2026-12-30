@@ -136,7 +136,7 @@ theorem cauchy_theorem
     certain order are not simple, or that specific groups are simple.
 -/
 
-/-  Groups of order 20, 56, 36 are simple
+/-  Groups of order 20, 56, 36 are not simple
 -/
 theorem order_24_not_simple
   (G : Type*) [Finite G] [Group G]
