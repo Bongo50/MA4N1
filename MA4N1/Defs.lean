@@ -16,7 +16,7 @@ namespace MA4N1
 
 section PSubgroups
 
-/-- For a group `G` and a prime `p`, the value of `|G|_p` -/
+/-- For a group `G` and a prime `p`, the value of `|G|_p`. -/
 noncomputable def maxPDivisor
   (p : ℕ)
   (_hp : Nat.Prime p)
@@ -24,7 +24,7 @@ noncomputable def maxPDivisor
   p ^ ((Nat.card G).factorization p)
 
 
-/-- For `p` prime, a `p`-subgroup of a group `G` is a subgroup of order `p^n` for some `n` -/
+/-- For `p` prime, a `p`-subgroup of a group `G` is a subgroup of order `p^n` for some `n`. -/
 structure PSubgroup
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -32,6 +32,7 @@ structure PSubgroup
   /-- The subgroup's order is a power of `p` -/
   pOrder : ∃ (n : ℕ), Nat.card carrier = p^n
 
+/-- Makes a `p`-subgroup from a subgroup with the `p`-order hypothesis. -/
 def PSubgroup.fromSubgroup
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -44,6 +45,7 @@ def PSubgroup.fromSubgroup
     inv_mem' := H.inv_mem'
     pOrder := hH
 
+/-- Coercion instance to allow `PSubgroup` to be coerced to `Subgroup`. -/
 instance
   (G : Type*) [Group G] [Finite G]
   {p : ℕ}
@@ -51,7 +53,7 @@ instance
   : CoeSort (PSubgroup p hp G) (Subgroup G) where
     coe H := H.toSubgroup
 
-/-- The cardinality of a `p` subgroup `H` is `|H|_p` -/
+/-- The cardinality of a `p` subgroup `H` is `|H|_p`. -/
 theorem Psubgroup_card_eq_maxPDivisor
   {p : ℕ} {hp : Nat.Prime p}
   {G : Type*} [Finite G] [Group G]
@@ -79,11 +81,9 @@ theorem PSubgroup.ext
         subst B
         congr
 
-end PSubgroups
-
 section SylowPSubgroups
 
-/-- For `p` prime, a Sylow `p`-subgroup of a group `G` is a subgroup of order `maxPDivisor p G` -/
+/-- For `p` prime, a Sylow `p`-subgroup of a group `G` is a subgroup of order `maxPDivisor p G`. -/
 structure SylowPSubgroup
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -91,6 +91,7 @@ structure SylowPSubgroup
   /-- The subgroup's order is the maximal power of `p` dividing `G` -/
   maximal_pOrder : Nat.card carrier = maxPDivisor p hp G
 
+/-- Makes a Sylow `p`-subgroup from a `p`-subgroup with the maximal `p`-order hypothesis. -/
 def SylowPSubgroup.fromPSubgroup
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -104,6 +105,7 @@ def SylowPSubgroup.fromPSubgroup
     pOrder := H.pOrder
     maximal_pOrder := hH
 
+/-- Makes a Sylow `p`-subgroup from a subgroup with the maximal `p`-order hypothesis. -/
 def SylowPSubgroup.fromSubgroup
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -115,6 +117,7 @@ def SylowPSubgroup.fromSubgroup
       exact hH2
     SylowPSubgroup.fromPSubgroup p hp G (PSubgroup.fromSubgroup p hp G H hH1) hH2
 
+/-- Coercion instance to allow `SylowPSubgroup` to be coerced to `Subgroup`. -/
 instance
   (G : Type*) [Group G] [Finite G]
   {p : ℕ}
@@ -141,7 +144,7 @@ theorem SylowPSubgroup.ext
         subst B
         congr
 
-/-- For a group `G` and a prime `p`, `syl p hp G` is the set of all Sylow `p`-subgroups of `G` -/
+/-- For a group `G` and a prime `p`, `syl p hp G` is the set of all Sylow `p`-subgroups of `G`. -/
 def syl
   (p : ℕ)
   (hp : Nat.Prime p)
@@ -149,22 +152,23 @@ def syl
   Set (SylowPSubgroup p hp G) := Set.univ
 
 end SylowPSubgroups
+end PSubgroups
 
 section Conjugation
 
-/-- Given an implicit group `G`, the conjugate of a subgroup `H` of `G` is `gHg⁻¹` -/
+/-- Given an implicit group `G`, the conjugate of a subgroup `H` of `G` is `gHg⁻¹`. -/
 def conj {G : Type*} [Group G] (g : G) (H : Subgroup G) : Subgroup G :=
   H.map (MulAut.conj g).toMonoidHom
 
-/-- Given a group `G`, two subgroups `H`, `K` are conjugate if `K = gHg⁻¹` for some `g` -/
+/-- Given a group `G`, two subgroups `H`, `K` are conjugate if `K = gHg⁻¹` for some `g`. -/
 def SubgroupsConjugate
-  (G : Type*) [Group G] -- could make G implicit?
+  (G : Type*) [Group G] -- TODO: could make G implicit?
   (H K : Subgroup G) :=
   (∃ g : G, K = conj g H)
 
 -- TODO? natural lemma from this is SubgroupsConjugate G H K <=> SubgroupsConjugate G K H
 
-/-- Makes a Sylow `p`-subgroup by conjugating an existing Sylow `p`-subgroup -/
+/-- Makes a Sylow `p`-subgroup by conjugating an existing Sylow `p`-subgroup. -/
 def SylowPSubgroup.fromConjugate
   (p : ℕ) (hp : Nat.Prime p)
   (G : Type*) [Group G] [Finite G]
