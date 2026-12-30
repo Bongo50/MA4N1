@@ -19,7 +19,7 @@ namespace MA4N1
 
 section ActionsAndOrbits
 
-variable (G X : Type*) [Group G] [MulAction G X] [Finite X]
+variable {G X : Type*} [Group G] [MulAction G X] [Finite X]
 
 /-  Proposition 2.16 i) in the MA3K4 notes
     This states that the group G ⧸ ker (G, X, ·) is isomorphic to a certain subgroup of Sym(X), the
@@ -101,7 +101,7 @@ theorem intersection_stabilisers_eq_ker_toPermHom :
 -/
 omit [Finite X] in
 theorem orbit_stabiliser (x : X) :
-    Nat.card G = (MulAction.orbit G x).ncard * Nat.card (MulAction.stabilizer G x) := by
+    Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
     let stab := MulAction.stabilizer G x
     calc
         Nat.card G = Nat.card (G ⧸ stab) * Nat.card stab := by
@@ -179,7 +179,7 @@ theorem card_orbit_dvd_card_group
         orb.ncard ∣ orb.ncard * Nat.card (MulAction.stabilizer G x) := by
             exact Nat.dvd_mul_right orb.ncard (Nat.card (MulAction.stabilizer G x))
         orb.ncard * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
-            exact (orbit_stabiliser G X x).symm
+            exact (orbit_stabiliser x).symm
 
 end ActionsAndOrbits
 
@@ -275,7 +275,7 @@ theorem syl_p_G_finite :
     [x] h ∈ conj g P ↔ h • (g • P) = g • P
     [x] use this to show that Stab_H(xP) = H ∩ (x • P • x⁻¹)
 
-    [ ] |X| = |G : P|
+    [x] |X| = |G : P|
     [ ] since P is Sylow p-subgroup, p and |X| are coprime
     [ ] choose/enumerate the distinct elements in X, x_1 • P, ⊡ x_n • P
     [ ] show that |X| = ∑ |Orb_H(x_i • P)|
@@ -330,6 +330,41 @@ lemma stabiliser_eq_conj
         · exact fun ⟨h1, h2⟩ => by
             exact And.intro h1 ((mem_conj_iff_fixes_coset h g P).mp h2)
 
+/-  Third result. Showing that |X| = |G : P|, which is defined as |G| / |P|.
+    Here, I prove that |G| = |X| * |P|, and I will then use this to deduce facts about |X|.
+-/
+lemma card_X_eq_index
+    {G : Type*} [Finite G] [Group G]
+    {p : ℕ}
+    {hp : p.Prime}
+    (P : SylowPSubgroup p hp G) :
+    Nat.card {g • (P : Set G) | g : G} * Nat.card P = Nat.card G := by
+        have hX : {g • (P : Set G) | g : G} = MulAction.orbit G (P : Set G) := by rfl
+        have hP : P = MulAction.stabilizer G (P : Set G) := by
+            ext p
+            constructor
+            · exact fun h1 => by
+                simp only [MulAction.mem_stabilizer_iff]
+                rw [leftCoset_mem_leftCoset]
+                exact h1
+            · exact fun h1 => by
+                simp only [MulAction.mem_stabilizer_iff] at h1
+                nth_rewrite 2 [← one_leftCoset (P : Set G)] at h1
+                symm at h1
+                rw [leftCoset_eq_iff] at h1
+                simp only [inv_one, one_mul] at h1
+                exact h1
+        calc
+            Nat.card {g • (P : Set G) | g : G} * Nat.card P
+            = Nat.card (MulAction.orbit G (P : Set G)) * Nat.card P := by
+                rw [hX]
+            _ = Nat.card (MulAction.orbit G (P : Set G)) *
+                Nat.card (MulAction.stabilizer G (P : Set G)) := by
+                    nth_rewrite 2 [hP]
+                    rfl
+            _ = Nat.card G := by
+                apply Eq.symm (orbit_stabiliser (P : Set G))
+
 theorem exists_sylow_subgroup_eq_comap_conj
     (H : Subgroup G)
     (P : SylowPSubgroup p hp G) :
@@ -337,6 +372,25 @@ theorem exists_sylow_subgroup_eq_comap_conj
         (Q : Subgroup H) =
             Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
         let X : Set (Set G) := {g • (P : Set G) | g : G}
+
+        have hstab : ∀ x : G,
+        (MulAction.stabilizer H (x • (P : Set G))).map H.subtype = (H : Set G) ∩ (conj x P) := by
+            intro x
+            ext h
+            constructor
+            · exact fun hh => by
+                change ∃ a : H,
+                    a ∈ MulAction.stabilizer H (x • (P : Set G)) ∧
+                    a.val = h at hh
+                obtain ⟨a, ha, rfl⟩ := hh
+                constructor
+                · exact a.property
+                · exact (mem_conj_iff_fixes_coset a.val x P).mpr ha
+            · exact fun hh => by
+                change h ∈ H ∧ h ∈ conj x P at hh
+                refine Exists.intro (Subtype.mk h hh.left) (And.intro ?_ rfl)
+                exact (mem_conj_iff_fixes_coset h x P).mp hh.right
+
         sorry
 
 end SylowBasicTheory
