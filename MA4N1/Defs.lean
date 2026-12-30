@@ -156,14 +156,26 @@ section Conjugation
 def conj {G : Type*} [Group G] (g : G) (H : Subgroup G) : Subgroup G :=
   H.map (MulAut.conj g).toMonoidHom
 
-
 /-- Given a group `G`, two subgroups `H`, `K` are conjugate if `K = gHg⁻¹` for some `g` -/
 def SubgroupsConjugate
   (G : Type*) [Group G] -- could make G implicit?
   (H K : Subgroup G) :=
   (∃ g : G, K = conj g H)
 
--- natural lemma from this is SubgroupsConjugate G H K <=> SubgroupsConjugate G K H
+-- TODO? natural lemma from this is SubgroupsConjugate G H K <=> SubgroupsConjugate G K H
+
+/-- Makes a Sylow `p`-subgroup by conjugating an existing Sylow `p`-subgroup -/
+def SylowPSubgroup.fromConjugate
+  (p : ℕ) (hp : Nat.Prime p)
+  (G : Type*) [Group G] [Finite G]
+  (P : SylowPSubgroup p hp G)
+  (g : G) : SylowPSubgroup p hp G :=
+    let P' := conj g P
+    have h : Nat.card P'.carrier = maxPDivisor p hp G := by
+      rw [← P.maximal_pOrder]
+      let f := Subgroup.equivMapOfInjective P (MulAut.conj g : G →* G) (MulAut.conj g).injective
+      exact Eq.symm (Nat.card_eq_of_bijective f.toFun f.bijective)
+    SylowPSubgroup.fromSubgroup p hp G P' h
 
 end Conjugation
 end MA4N1
