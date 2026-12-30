@@ -391,6 +391,21 @@ theorem exists_sylow_subgroup_eq_comap_conj
                 refine Exists.intro (Subtype.mk h hh.left) (And.intro ?_ rfl)
                 exact (mem_conj_iff_fixes_coset h x P).mp hh.right
 
+        have hnotdvd : ¬ p ∣ (Nat.card X) := by
+            intro hdiv
+            have hP : Nat.card P = p^((Nat.card G).factorization p) := P.maximal_pOrder
+
+            have hdivG : p ^ (((Nat.card G).factorization p) + 1) ∣ Nat.card G := by
+                calc
+                    p ^ (((Nat.card G).factorization p) + 1) = p * p ^ ((Nat.card G).factorization p) := by
+                        exact Nat.pow_succ'
+                    _ ∣ Nat.card X * Nat.card P := by
+                        sorry
+                    _ = Nat.card G := by
+                        sorry
+
+            sorry
+
         sorry
 
 end SylowBasicTheory
