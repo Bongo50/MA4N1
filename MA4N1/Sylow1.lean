@@ -22,7 +22,7 @@ theorem card_syl_pos (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime 
         : 0 < Nat.card (syl p hp G) := by
         let n := Nat.card (syl p hp G)
         have hhp : 1 < p := by exact Nat.Prime.one_lt hp
-        have sylow : n ≡ 1 [MOD p] := by exact sylow4 G p hp
+        have sylow : n ≡ 1 [MOD p] := by exact sylow_four G p hp
         have hn : 0 < n := by
           by_contra h
           have : n = 0 := Nat.eq_zero_of_not_pos h
@@ -42,7 +42,7 @@ theorem card_syl_pos (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime 
 /-  For a finite group `G` and prime `p`, then there exists an element of `syl p hp G`,
      i.e. a Sylow `p`-subgroup of `G`
 -/
-theorem sylow1 (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime p)
+theorem sylow_one (G : Type*) [Finite G] [Group G] (p : ℕ) (hp : Nat.Prime p)
         : ∃ P, P ∈ syl p hp G := by
           have := card_syl_pos G p hp
           rw [Set.natCard_pos (Set.finite_of_ncard_pos this)] at this

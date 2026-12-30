@@ -16,7 +16,11 @@ the number of Sylow `p`-subgroups of a finite group `G` is congruent to `1` modu
 Since we often apply this theorem when considering `|Syl_p(G)|`, we shall state it
 equivalently as `|Syl_p(G)| = 1` mod `p`.
 -/
+
+@[expose] public section
+
 namespace MA4N1
+
 assert_not_exists Sylow
 set_option linter.unusedTactic false
 --set_option trace.Meta.synthInstance true
@@ -52,8 +56,6 @@ OTHER THOUGHTS:
 OPEN CLASSICAL?
 -/
 
-@[expose] public section
-
 variable (G : Type*) [Finite G] [Group G]
 /- In the proof we wish to use the left multiplication action of `G` on a set of subsets
    of `G` of the same size. This instance already exists in Mathlib for the specific types
@@ -64,7 +66,7 @@ noncomputable local instance : DecidableEq G := Classical.decEq G
 noncomputable local instance : MulAction G (Finset G) := Finset.mulActionFinset
 
 /-- For a prime `p` and finite group `G`, `|Syl_p(G)|` is congruent to `1` mod `p` -/
-theorem sylow4 (p : ℕ) (hp : Nat.Prime p)
+theorem sylow_four (p : ℕ) (hp : Nat.Prime p)
         : Nat.card (syl p hp G) ≡ 1 [MOD p] := by
 
         -- we deduce Fintype instances from the fact that `G` is finite
