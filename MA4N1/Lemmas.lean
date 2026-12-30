@@ -48,9 +48,9 @@ theorem action_index_dvd_factorial :
     let f := QuotientGroup.quotientKerEquivRange (MulAction.toPermHom G X)
     rw [Nat.card_congr f.toEquiv]
     calc
-        Nat.card (MulAction.toPermHom G X).range ∣ Nat.card (Equiv.Perm X) := by
+        _ ∣ Nat.card (Equiv.Perm X) := by
             exact Subgroup.card_subgroup_dvd_card (MulAction.toPermHom G X).range
-        Nat.card (Equiv.Perm X) = (Nat.card X).factorial := by
+        _ = (Nat.card X).factorial := by
             rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
             exact Fintype.card_perm
 
@@ -104,9 +104,9 @@ theorem orbit_stabiliser (x : X) :
     Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
     let stab := MulAction.stabilizer G x
     calc
-        Nat.card G = Nat.card (G ⧸ stab) * Nat.card stab := by
+        _ = Nat.card (G ⧸ stab) * Nat.card stab := by
             exact Subgroup.card_eq_card_quotient_mul_card_subgroup stab
-        Nat.card (G ⧸ stab) * Nat.card stab = Nat.card (MulAction.orbit G x) * Nat.card stab := by
+        _ = Nat.card (MulAction.orbit G x) * Nat.card stab := by
             rw [← Nat.card_congr (MulAction.orbitEquivQuotientStabilizer G x)]
 
 /-  Corollary 2.22 i) in the MA3K4 notes
@@ -176,9 +176,9 @@ theorem card_orbit_dvd_card_group
     Nat.card (MulAction.orbit G x) ∣ Nat.card G := by
     let orb := MulAction.orbit G x
     calc
-        orb.ncard ∣ orb.ncard * Nat.card (MulAction.stabilizer G x) := by
+        _ ∣ orb.ncard * Nat.card (MulAction.stabilizer G x) := by
             exact Nat.dvd_mul_right orb.ncard (Nat.card (MulAction.stabilizer G x))
-        orb.ncard * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
+        _ = Nat.card G := by
             exact (orbit_stabiliser x).symm
 
 end ActionsAndOrbits
@@ -202,11 +202,11 @@ theorem prime_dvd_choose_of_lt :
             exact Nat.choose_mul_factorial_mul_factorial (by omega)
         have hdiv : p ∣ (p.choose i) * i.factorial * (p-i).factorial := by
             calc
-                p ∣ p.factorial := by
+                _ ∣ p.factorial := by
                     refine Nat.dvd_factorial ?_ ?_
                     · exact Nat.zero_lt_of_lt hi_lt
                     · exact Nat.le_refl p
-                p.factorial = p.choose i * i.factorial * (p-i).factorial := by
+                _ = p.choose i * i.factorial * (p-i).factorial := by
                     exact hfact.symm
         have hfact_div : ∀ n : ℕ, n < p → ¬ p ∣ n.factorial := by
             intro n hn div
@@ -242,10 +242,6 @@ end NumberTheory
 
 section SylowBasicTheory
 
-variable (p : ℕ)
-variable (hp : p.Prime)
-variable (G : Type*) [Finite G] [Group G]
-
 /-  This is not stated in the MA3K4 notes, but is a theorem/result we thought would be useful to
     have anyways. This is stating that |Syl_p(G)| < ∞, which allows us to permit using Nat.card
     for cardinality results without worrying about the infinite case.
@@ -255,7 +251,10 @@ variable (G : Type*) [Finite G] [Group G]
     [x] since G is finite, this powerset is also finite
     [x] deducing via the injection that Syl_p(G) is finite
 -/
-theorem syl_p_G_finite :
+theorem syl_p_G_finite
+    (p : ℕ)
+    (hp : p.Prime)
+    (G : Type*) [Finite G] [Group G] :
     (syl p hp G).encard ≠ ⊤ := by
         let f := fun H : SylowPSubgroup p hp G => (H.carrier : Set G)
         have h : Function.Injective f := by
@@ -276,7 +275,7 @@ theorem syl_p_G_finite :
     [x] use this to show that Stab_H(xP) = H ∩ (x • P • x⁻¹)
 
     [x] |X| = |G : P|
-    [ ] since P is Sylow p-subgroup, p and |X| are coprime
+    [x] since P is Sylow p-subgroup, p and |X| are coprime
     [ ] choose/enumerate the distinct elements in X, x_1 • P, ⊡ x_n • P
     [ ] show that |X| = ∑ |Orb_H(x_i • P)|
     [ ] deduce via coprime that there must exist one orbit not divisible by p
@@ -331,7 +330,7 @@ lemma stabiliser_eq_conj
             exact And.intro h1 ((mem_conj_iff_fixes_coset h g P).mp h2)
 
 /-  Third result. Showing that |X| = |G : P|, which is defined as |G| / |P|.
-    Here, I prove that |G| = |X| * |P|, and I will then use this to deduce facts about |X|.
+    Here, I prove that |G| = |X| * |P|, and I will then use this to deduce ¬ p ∣ |X|.
 -/
 lemma card_X_eq_index
     {G : Type*} [Finite G] [Group G]
@@ -355,8 +354,7 @@ lemma card_X_eq_index
                 simp only [inv_one, one_mul] at h1
                 exact h1
         calc
-            Nat.card {g • (P : Set G) | g : G} * Nat.card P
-            = Nat.card (MulAction.orbit G (P : Set G)) * Nat.card P := by
+            _ = Nat.card (MulAction.orbit G (P : Set G)) * Nat.card P := by
                 rw [hX]
             _ = Nat.card (MulAction.orbit G (P : Set G)) *
                 Nat.card (MulAction.stabilizer G (P : Set G)) := by
@@ -366,6 +364,9 @@ lemma card_X_eq_index
                 apply Eq.symm (orbit_stabiliser (P : Set G))
 
 theorem exists_sylow_subgroup_eq_comap_conj
+    (p : ℕ)
+    (hp : p.Prime)
+    (G : Type*) [Finite G] [Group G] [Nonempty G]
     (H : Subgroup G)
     (P : SylowPSubgroup p hp G) :
     ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
@@ -397,14 +398,19 @@ theorem exists_sylow_subgroup_eq_comap_conj
 
             have hdivG : p ^ (((Nat.card G).factorization p) + 1) ∣ Nat.card G := by
                 calc
-                    p ^ (((Nat.card G).factorization p) + 1) = p * p ^ ((Nat.card G).factorization p) := by
+                    _ = p * p ^ ((Nat.card G).factorization p) := by
                         exact Nat.pow_succ'
                     _ ∣ Nat.card X * Nat.card P := by
-                        sorry
+                        apply Nat.mul_dvd_mul
+                        · exact hdiv
+                        · exact dvd_of_eq hP.symm
                     _ = Nat.card G := by
-                        sorry
+                        exact card_X_eq_index P
 
-            sorry
+            have hGposcard : Nat.card G ≠ 0 := by
+                exact Ne.symm (NeZero.ne' (Nat.card G))
+
+            exact (Nat.pow_succ_factorization_not_dvd hGposcard hp) hdivG
 
         sorry
 
