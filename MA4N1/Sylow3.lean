@@ -1,4 +1,8 @@
-import MA4N1.Sylow1
+module
+
+public import MA4N1.Sylow1
+
+@[expose] public section
 
 /-!
 # Sylow's Third Theorem

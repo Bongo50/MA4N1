@@ -1,6 +1,9 @@
-import MA4N1.Sylow4
-import Mathlib.Algebra.Group.ModEq
+module
 
+public import MA4N1.Sylow4
+public import Mathlib.Algebra.Group.ModEq
+
+@[expose] public section
 
 /-!
 # Sylow's 1st Theorem

@@ -1,8 +1,12 @@
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Data.Nat.Factorization.Defs
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Data.Nat.Factorization.Basic
+module
+
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Data.Nat.Factorization.Defs
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Nat.Factorization.Basic
+
+@[expose] public section
 
 /-!
 # Definitions
