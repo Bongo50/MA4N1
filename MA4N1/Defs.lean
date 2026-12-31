@@ -155,6 +155,14 @@ def syl
   (G : Type*) [Finite G] [Group G] :
   Set (SylowPSubgroup p hp G) := Set.univ
 
+/-- Coercion instance to allow `Set (SylowPSubgroup p hp G)` to be coerced to `Set (Subgroup G)`. -/
+instance
+  (G : Type*) [Group G] [Finite G]
+  {p : ℕ}
+  (hp : Nat.Prime p)
+  : CoeSort (Set (SylowPSubgroup p hp G)) (Set (Subgroup G)) where
+    coe S := (PSubgroup.toSubgroup ∘ SylowPSubgroup.toPSubgroup) '' S
+
 end SylowPSubgroups
 end PSubgroups
 
@@ -166,7 +174,7 @@ def conj {G : Type*} [Group G] (g : G) (H : Subgroup G) : Subgroup G :=
 
 /-- Given a group `G`, two subgroups `H`, `K` are conjugate if `K = gHg⁻¹` for some `g`. -/
 def SubgroupsConjugate
-  (G : Type*) [Group G] -- TODO: could make G implicit?
+  (G : Type*) [Group G]
   (H K : Subgroup G) :=
   (∃ g : G, K = conj g H)
 
