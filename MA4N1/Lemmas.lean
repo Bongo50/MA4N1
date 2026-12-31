@@ -283,7 +283,7 @@ theorem syl_p_G_finite
 
     [x] |X| = |G : P|
     [x] since P is Sylow p-subgroup, p and |X| are coprime
-    [ ] choose/enumerate the distinct elements in X, x_1 • P, ⊡ x_n • P
+    [ ] choose/enumerate the distinct elements in X, x_1 • P, ⊡, x_n • P
     [ ] show that |X| = ∑ |Orb_H(x_i • P)|
     [ ] deduce via coprime that there must exist one orbit not divisible by p
 
@@ -370,10 +370,31 @@ lemma card_X_eq_index
             _ = Nat.card G := by
                 apply Eq.symm (orbit_stabiliser (P : Set G))
 
+lemma exists_orbit_representatives
+    {G : Type*} [Group G]
+    (H : Subgroup G)
+    (X : Type*)
+    [MulAction H X] :
+    ∃ R : Set X,
+      (∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit H x) ∧
+      (∀ r₁ ∈ R, ∀ r₂ ∈ R,
+        r₁ ∈ MulAction.orbit H r₂ → r₁ = r₂) := by
+  sorry
+
+lemma exists_orbit_card_not_dvd
+    {X : Type*} [Finite X]
+    {G : Type*} [Group G] [MulAction G X]
+    {p : ℕ}
+    {hp : p.Prime}
+    (H : Subgroup G)
+    (hp : ¬ p ∣ Nat.card X) :
+    ∃ x : X, ¬ p ∣ Nat.card (MulAction.orbit H x) := by
+  sorry
+
 theorem exists_sylow_subgroup_eq_comap_conj
     (p : ℕ)
     (hp : p.Prime)
-    (G : Type*) [Finite G] [Group G] [Nonempty G]
+    (G : Type*) [Finite G] [Group G]
     (H : Subgroup G)
     (P : SylowPSubgroup p hp G) :
     ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
