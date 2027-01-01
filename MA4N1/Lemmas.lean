@@ -370,27 +370,77 @@ lemma card_X_eq_index
             _ = Nat.card G := by
                 apply Eq.symm (orbit_stabiliser (P : Set G))
 
-lemma exists_orbit_representatives
-    {G : Type*} [Group G]
-    (H : Subgroup G)
+/-  Preliminary definition, this will be used to verify whether a subset of X is a set of
+    representatives for the group action on X.
+-/
+def OrbitsDisjoint
     (X : Type*)
-    [MulAction H X] :
-    ∃ R : Set X,
-      (∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit H x) ∧
-      (∀ r₁ ∈ R, ∀ r₂ ∈ R,
-        r₁ ∈ MulAction.orbit H r₂ → r₁ = r₂) := by
-  sorry
+    (G : Type*) [Group G] [MulAction G X]
+    (R : Set X) : Prop :=
+        ∀ x ∈ R, ∀ y ∈ R, x ≠ y → Disjoint (MulAction.orbit G x) (MulAction.orbit G y)
 
+/-  Fourth result. Showing that for ny group action, we can find a set of representatives
+    such that all the orbits under the action are disjoint.
+-/
+lemma exists_orbit_representatives
+    {X : Type*}
+    {G : Type*} [Group G] [MulAction G X] :
+    ∃ R : Set X,
+      (∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit G x) ∧
+      (∀ r₁ ∈ R, ∀ r₂ ∈ R,
+        r₁ ∈ MulAction.orbit G r₂ → r₁ = r₂) := by
+        classical
+
+        let P : Set (Set X) := {R | OrbitsDisjoint X G R}
+
+        have hchain :
+            ∀ c ⊆ P,
+                IsChain (· ⊆ ·) c →
+                ∃ ub ∈ P, ∀ s ∈ c, s ⊆ ub := by
+            intro c hc htotal
+            refine ⟨⋃₀ c, ?_, ?_⟩
+            · exact fun x => by
+                intro hx y hy hxy
+                obtain ⟨A, hAc, hxA⟩ := Set.mem_sUnion.mp hx
+                obtain ⟨B, hBc, hyB⟩ := Set.mem_sUnion.mp hy
+
+                rcases htotal.total hAc hBc with hAB | hBA
+                · exact Set.PairwiseDisjoint.disjoint_of_ne (hc hBc) (hAB hxA) hyB hxy
+                · exact Set.PairwiseDisjoint.disjoint_of_ne (hc hAc) hxA (hBA hyB) hxy
+            · exact fun s => by
+                intro hs x hx
+                exact Set.mem_sUnion_of_mem hx hs
+
+        obtain ⟨R, hRmax⟩ := zorn_subset P hchain
+
+        have hcoverage : ∀ x : X,
+            ∃ r ∈ R, r ∈ MulAction.orbit G x := by
+            sorry
+
+        refine ⟨R, hcoverage, ?_⟩
+        intro r1 hr1 r2 hr2 hmem
+        by_contra hne
+        have hd := hRmax.1 r1 hr1 r2 hr2 hne
+        apply Set.disjoint_right.mp hd at hmem
+        have hr1_in_orbit : r1 ∈ MulAction.orbit G r1 := by
+            exact MulAction.orbit_eq_iff.mp rfl
+
+        exact (ne_self_iff_false r1).mp fun a ↦ hmem hr1_in_orbit
+
+/-  Fifth result. Showing that if a prime does not divide the cardinality of the set X, then
+    there exists an orbit that it does not divide the cardinality of.
+-/
 lemma exists_orbit_card_not_dvd
     {X : Type*} [Finite X]
     {G : Type*} [Group G] [MulAction G X]
     {p : ℕ}
     {hp : p.Prime}
-    (H : Subgroup G)
-    (hp : ¬ p ∣ Nat.card X) :
-    ∃ x : X, ¬ p ∣ Nat.card (MulAction.orbit H x) := by
+    (hnotdvdX : ¬ p ∣ Nat.card X) :
+    ∃ x : X, ¬ p ∣ Nat.card (MulAction.orbit G x) := by
   sorry
 
+/-  This is the proof of the actual proposition.
+-/
 theorem exists_sylow_subgroup_eq_comap_conj
     (p : ℕ)
     (hp : p.Prime)
