@@ -27,15 +27,15 @@ theorem sylow_three
     choose g Q hQ using lem
     /- show that `H = Q` (when they're both considered as subgroups of `G`) by showing that the only
        `p`-subgroup of `H` is `H` -/
-    have eq_H_Q : (H.toSubgroup) = Q.map H.subtype := by
+    have eq_H_Q : (H : Subgroup G) = Q.map H.subtype := by
       /- show that, given a Sylow `p`-subgroup of `H`, `K`, that `K = H` (when both `K` and `H` are
          treated as subgroups of `H`) -/
-      have sylow_subgroup_is_H (K : SylowPSubgroup p hp H) : K.toSubgroup = ⊤ := by
+      have sylow_subgroup_is_H (K : SylowPSubgroup p hp H) : (K : Subgroup H) = ⊤ := by
         -- show that the card of K is equal to the card of H
-        have card_K_eq_card_H : Nat.card K = Nat.card H.toSubgroup := by
+        have card_K_eq_card_H : Nat.card K = Nat.card H := by
           have : Nat.card K = Nat.card K.carrier := by rfl
           rw [this, K.maximal_pOrder, ← Psubgroup_card_eq_maxPDivisor H]
-        exact Subgroup.eq_top_of_card_eq K.toSubgroup card_K_eq_card_H
+        exact Subgroup.eq_top_of_card_eq (K : Subgroup H) card_K_eq_card_H
       rw [sylow_subgroup_is_H Q, Subgroup.map_top, Subgroup.range_subtype]
     -- define `P' = conj g P' = gP'g⁻¹` as a Sylow `p`-subgroup of `G`
     let P := SylowPSubgroup.fromConjugate p hp G P' g
