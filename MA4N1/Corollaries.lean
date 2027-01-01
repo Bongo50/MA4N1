@@ -25,14 +25,17 @@ variable (p : ℕ)
 variable (hp : Nat.Prime p)
 variable (G : Type*) [Finite G] [Group G]
 
-/-  Corollary 3.8 i) in the MA3K4 notes
-    This states that |Syl_p(G)| = |G : N_G(P)|, where P ∈ Syl_p(G).
--/
+open scoped Pointwise
+
+/-- Corollary 3.8 i) in the MA3K4 notes, stating that `|Syl_p(G)| = |G : N_G(P)|`, where
+    `P ∈ Syl_p(G)`. -/
 theorem card_syl_p_G_equals_index_N_G_P_in_G
   (P : SylowPSubgroup p hp G)
   (hP : P ∈ syl p hp G) :
   (syl p hp G).ncard = (Subgroup.normalizer (P : Set G)).index := by
-  sorry
+    calc
+      (syl p hp G).ncard = (MulAction.orbit (ConjAct G) (P : Subgroup G)).ncard :=
+    sorry
 
 /-  Corollary 3.8 ii) in the MA3K4 notes
     This states that |Syl_p(G)| divides |G| / |G|_p.
