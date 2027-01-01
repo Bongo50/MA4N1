@@ -25,10 +25,10 @@ section PSubgroup_and_isPGroup
 def IsPGroup.fromPSubgroup
   (H : MA4N1.PSubgroup p hp G) :
   { K : Subgroup G // IsPGroup p K } :=
-    have : IsPGroup p H.toSubgroup := by
+    have : IsPGroup p H := by
       obtain ⟨_, hn⟩ := H.pOrder
       exact IsPGroup.of_card hn
-    ⟨H.toSubgroup, this⟩
+    ⟨H, this⟩
 
 /-- Makes a `Subgroup G` with `IsPGroup p` from an `MA4N1.PSubgroup p hp G`. -/
 def PSubgroup.fromIsPGroup
@@ -55,7 +55,7 @@ def Sylow.fromSylowPSubgroup
   (S : MA4N1.SylowPSubgroup p hp G) :
   Sylow p G :=
     have _ : Fact p.Prime := ⟨hp⟩
-    Sylow.ofCard S.toSubgroup S.maximal_pOrder
+    Sylow.ofCard S S.maximal_pOrder
 
 /-- Makes a `Sylow p G` from an `MA4N1.SylowPSubgroup p hp G`. -/
 def SylowPSubgroup.fromSylow
@@ -63,9 +63,9 @@ def SylowPSubgroup.fromSylow
   MA4N1.SylowPSubgroup p hp G :=
     have _ : Fact p.Prime := ⟨hp⟩
     let P : MA4N1.PSubgroup p hp G := by
-      exact PSubgroup.fromIsPGroup p hp G ⟨S.toSubgroup, Sylow.isPGroup' S⟩
+      exact PSubgroup.fromIsPGroup p hp G ⟨S, Sylow.isPGroup' S⟩
     have hcard : P.carrier.ncard = MA4N1.maxPDivisor p hp G := by
-      change Nat.card S.toSubgroup = MA4N1.maxPDivisor p hp G
+      change Nat.card S = MA4N1.maxPDivisor p hp G
       exact Sylow.card_eq_multiplicity S
     MA4N1.SylowPSubgroup.fromPSubgroup p hp G P hcard
 

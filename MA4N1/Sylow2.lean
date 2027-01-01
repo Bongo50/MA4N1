@@ -32,7 +32,7 @@ theorem syl_eq_orb
   (hp : Nat.Prime p)
   (P : SylowPSubgroup p hp G) :
   (syl p hp G) = MulAction.orbit (ConjAct G) (P : Subgroup G) := by
-    set f := (PSubgroup.toSubgroup (p := p) (hp := hp) (G := G) ∘ SylowPSubgroup.toPSubgroup)
+    set f := (fun (S : SylowPSubgroup p hp G) ↦ (↑↑S : Subgroup G))
     ext H
     constructor
     · intro hH
@@ -42,9 +42,7 @@ theorem syl_eq_orb
       choose g hg using this
       apply MulAction.mem_orbit_iff.mpr
       use g
-      have : H = H'.toSubgroup := by
-        rw [← hH'.2]
-        rfl
+      have : H = H' := by rw [← hH'.2]
       rw [this, hg]
       rfl
     · intro hH

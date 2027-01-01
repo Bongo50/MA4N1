@@ -352,13 +352,15 @@ lemma card_X_eq_index
             constructor
             · exact fun h1 => by
                 simp only [MulAction.mem_stabilizer_iff]
-                rw [leftCoset_mem_leftCoset]
+                have : (↑P : Set G) = (↑(P : Subgroup G) : Set G) := by rfl
+                rw [this, leftCoset_mem_leftCoset]
                 exact h1
             · exact fun h1 => by
                 simp only [MulAction.mem_stabilizer_iff] at h1
                 nth_rewrite 2 [← one_leftCoset (P : Set G)] at h1
                 symm at h1
-                rw [leftCoset_eq_iff] at h1
+                have : (↑P : Set G) = (↑(P : Subgroup G) : Set G) := by rfl
+                rw [this, leftCoset_eq_iff] at h1
                 simp only [inv_one, one_mul] at h1
                 exact h1
         calc
@@ -366,8 +368,8 @@ lemma card_X_eq_index
                 rw [hX]
             _ = Nat.card (MulAction.orbit G (P : Set G)) *
                 Nat.card (MulAction.stabilizer G (P : Set G)) := by
-                    nth_rewrite 2 [hP]
-                    rfl
+                    have : ↥P = (↑↑P : Subgroup G) := by rfl
+                    rw [this, hP]
             _ = Nat.card G := by
                 apply Eq.symm (orbit_stabiliser (P : Set G))
 

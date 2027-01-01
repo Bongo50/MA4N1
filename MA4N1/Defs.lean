@@ -52,30 +52,26 @@ def PSubgroup.fromSubgroup
 /-- Coercion instance to allow `PSubgroup` to be coerced to `Subgroup`. -/
 instance
   (G : Type*) [Group G] [Finite G]
-  {p : ℕ}
+  (p : ℕ)
   (hp : Nat.Prime p)
-  : CoeSort (PSubgroup p hp G) (Subgroup G) where
-    coe H := H.toSubgroup
+  : CoeTC (PSubgroup p hp G) (Subgroup G) := ⟨PSubgroup.toSubgroup⟩
 
-/-- The cardinality of a `p` subgroup `H` is `|H|_p`. -/
-theorem Psubgroup_card_eq_maxPDivisor
-  {p : ℕ} {hp : Nat.Prime p}
-  {G : Type*} [Finite G] [Group G]
-  (H : PSubgroup p hp G) :
-  Nat.card H = maxPDivisor p hp H := by
-    choose n hn using H.pOrder
-    unfold maxPDivisor
-    have : Nat.card ↥H.toSubgroup = Nat.card ↑H.carrier := by rfl
-    rw [this, hn, Nat.factorization_pow_self hp]
+attribute [coe] PSubgroup.toSubgroup
+
+theorem PSubgroup.coe_toSubgroup
+    {G : Type*} [Group G] [Finite G] {p : ℕ} {hp : Nat.Prime p}
+    (P : PSubgroup p hp G) :
+    (P : Subgroup G) = P.toSubgroup := rfl
 
 /-- Extensionality theorem, allowing us to prove two PSubgroups are equal whenever their sets are
     equal. -/
+@[ext]
 theorem PSubgroup.ext
   {p : ℕ}
   {hp : Nat.Prime p}
   {G : Type*} [Finite G] [Group G]
   (A B : PSubgroup p hp G)
-  (h : A.carrier = B.carrier) :
+  (h : (A.carrier = B.carrier)) :
   A = B := by
     cases A with
     | mk A hA =>
@@ -84,6 +80,34 @@ theorem PSubgroup.ext
         have hAB : A = B := SetLike.coe_injective h
         subst B
         congr
+
+/-- `SetLike` instance for `PSubgroup` so that it can be treated as a set. -/
+instance (G : Type*) [Group G] [Finite G]
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  : SetLike (PSubgroup p hp G) G where
+    coe P := P.carrier
+    coe_injective A B h := PSubgroup.ext A B h
+
+/-- `SubgroupClass` instance for `PSubgroup` so that it can be treated as a subgroup. -/
+instance (G : Type*) [Group G] [Finite G]
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  : SubgroupClass (PSubgroup p hp G) G where
+    mul_mem {P} := P.mul_mem
+    one_mem {P} := P.one_mem
+    inv_mem {P} := P.inv_mem
+
+/-- The cardinality of a `p` subgroup `H` is `|H|_p`. -/
+theorem Psubgroup_card_eq_maxPDivisor
+  {p : ℕ} {hp : Nat.Prime p}
+  {G : Type*} [Finite G] [Group G]
+  (H : PSubgroup p hp G) :
+  Nat.card H = maxPDivisor p hp ↥H := by
+    choose n hn using H.pOrder
+    unfold maxPDivisor
+    have : Nat.card ↥H = Nat.card ↑H.carrier := by rfl
+    rw [this, hn, Nat.factorization_pow_self hp]
 
 section SylowPSubgroups
 
@@ -121,16 +145,36 @@ def SylowPSubgroup.fromSubgroup
       exact hH2
     SylowPSubgroup.fromPSubgroup p hp G (PSubgroup.fromSubgroup p hp G H hH1) hH2
 
-/-- Coercion instance to allow `SylowPSubgroup` to be coerced to `Subgroup`. -/
+/-- Coercion instance to allow `SylowPSubgroup` to be coerced to `PSubgroup`. -/
 instance
   (G : Type*) [Group G] [Finite G]
   {p : ℕ}
   (hp : Nat.Prime p)
-  : CoeSort (SylowPSubgroup p hp G) (Subgroup G) where
-    coe P := P.toSubgroup
+  : CoeTC (SylowPSubgroup p hp G) (PSubgroup p hp G) := ⟨SylowPSubgroup.toPSubgroup⟩
+
+attribute [coe] SylowPSubgroup.toPSubgroup
+
+instance
+  (G : Type*) [Group G] [Finite G]
+  {p : ℕ}
+  (hp : Nat.Prime p)
+  : CoeTC (SylowPSubgroup p hp G) (Subgroup G) := ⟨fun S => S.toPSubgroup.toSubgroup⟩
+
+@[simp]
+theorem SylowPSubgroup.coe_toPSubgroup
+    {G : Type*} [Group G] [Finite G] {p : ℕ} {hp : Nat.Prime p}
+    (P : SylowPSubgroup p hp G) :
+    (P : PSubgroup p hp G) = P.toPSubgroup := rfl
+
+@[simp]
+theorem SylowPSubgroup.coe_toSubgroup
+    {G : Type*} [Group G] [Finite G] {p : ℕ} {hp : Nat.Prime p}
+    (P : SylowPSubgroup p hp G) :
+    (P : Subgroup G) = P.toPSubgroup.toSubgroup := rfl
 
 /-- Extensionality theorem, allowing us to prove two SylowPSubgroups are equal whenever their sets
     are equal. -/
+@[ext]
 theorem SylowPSubgroup.ext
   {p : ℕ}
   {hp : Nat.Prime p}
@@ -148,6 +192,23 @@ theorem SylowPSubgroup.ext
         subst B
         congr
 
+/-- `SetLike` instance for `PSubgroup` so that it can be treated as a set. -/
+instance (G : Type*) [Group G] [Finite G]
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  : SetLike (SylowPSubgroup p hp G) G where
+    coe P := P.carrier
+    coe_injective A B h := SylowPSubgroup.ext A B h
+
+/-- `SubgroupClass` instance for `PSubgroup` so that it can be treated as a subgroup. -/
+instance (G : Type*) [Group G] [Finite G]
+  (p : ℕ)
+  (hp : Nat.Prime p)
+  : SubgroupClass (SylowPSubgroup p hp G) G where
+    mul_mem {P} := P.mul_mem
+    one_mem {P} := P.one_mem
+    inv_mem {P} := P.inv_mem
+
 /-- For a group `G` and a prime `p`, `syl p hp G` is the set of all Sylow `p`-subgroups of `G`. -/
 def syl
   (p : ℕ)
@@ -155,13 +216,16 @@ def syl
   (G : Type*) [Finite G] [Group G] :
   Set (SylowPSubgroup p hp G) := Set.univ
 
-/-- Coercion instance to allow `Set (SylowPSubgroup p hp G)` to be coerced to `Set (Subgroup G)`. -/
-instance
-  (G : Type*) [Group G] [Finite G]
-  {p : ℕ}
-  (hp : Nat.Prime p)
-  : CoeSort (Set (SylowPSubgroup p hp G)) (Set (Subgroup G)) where
-    coe S := (PSubgroup.toSubgroup ∘ SylowPSubgroup.toPSubgroup) '' S
+instance {G : Type*} [Group G] [Finite G] {p : ℕ} {hp : Nat.Prime p} :
+    CoeTC (Set (SylowPSubgroup p hp G)) (Set (Subgroup G)) where
+  coe X := (fun S : SylowPSubgroup p hp G => (↑S : Subgroup G)) '' X
+
+@[simp]
+theorem SylowPSubgroup.coe_set_toSubgroup
+    {G : Type*} [Group G] [Finite G] {p : ℕ} {hp : Nat.Prime p}
+    (X : Set (SylowPSubgroup p hp G)) :
+    (↑X : Set (Subgroup G)) = (fun S : SylowPSubgroup p hp G => (↑S : Subgroup G)) '' X :=
+  rfl
 
 end SylowPSubgroups
 end PSubgroups
