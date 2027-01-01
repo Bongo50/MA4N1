@@ -121,6 +121,7 @@ theorem orbit_stabiliser (x : X) :
 -/
 omit [Finite X] in
 theorem orbit_eq_or_disjoint
+    (G : Type*) [Group G] [MulAction G X]
     (x y : X) :
     (MulAction.orbit G x = MulAction.orbit G y) ∨
         Disjoint (MulAction.orbit G x) (MulAction.orbit G y) := by
@@ -283,9 +284,9 @@ theorem syl_p_G_finite
 
     [x] |X| = |G : P|
     [x] since P is Sylow p-subgroup, p and |X| are coprime
-    [ ] choose/enumerate the distinct elements in X, x_1 • P, ⊡, x_n • P
-    [ ] show that |X| = ∑ |Orb_H(x_i • P)|
-    [ ] deduce via coprime that there must exist one orbit not divisible by p
+    [-] choose/enumerate the distinct elements in X, x_1 • P, ⊡, x_n • P
+    [-] show that |X| = ∑ |Orb_H(x_i • P)|
+    [-] deduce via coprime that there must exist one orbit not divisible by p
 
     [ ] let Q = Stab_H(x_i • P) = H ∩ x_i • P • x_i⁻¹
     [ ] show Q is a p-subgroup
@@ -379,7 +380,7 @@ def OrbitsDisjoint
     (R : Set X) : Prop :=
         ∀ x ∈ R, ∀ y ∈ R, x ≠ y → Disjoint (MulAction.orbit G x) (MulAction.orbit G y)
 
-/-  Fourth result. Showing that for ny group action, we can find a set of representatives
+/-  Fourth result. Showing that for any group action, we can find a set of representatives
     such that all the orbits under the action are disjoint.
 -/
 lemma exists_orbit_representatives
@@ -415,7 +416,52 @@ lemma exists_orbit_representatives
 
         have hcoverage : ∀ x : X,
             ∃ r ∈ R, r ∈ MulAction.orbit G x := by
-            sorry
+            intro x
+            by_contra hx
+            push Not at hx
+
+            have hdisj : ∀ r ∈ R, Disjoint (MulAction.orbit G x) (MulAction.orbit G r) := by
+                intro r hr
+                cases orbit_eq_or_disjoint G x r with
+                | inl heq =>
+                    have hmem : r ∈ MulAction.orbit G r := by
+                        exact MulAction.orbit_eq_iff.mp rfl
+                    apply hx at hr
+                    rw [heq] at hr
+                    exact False.elim (hr hmem)
+                | inr hd => exact hd
+
+            have hinsert : insert x R ∈ P := by
+                intro a ha b hb hab
+                simp only [Set.mem_insert_iff] at ha hb
+                cases ha with
+                | inl hax =>
+                    cases hb with
+                    | inl hbx =>
+                        rw [← hbx] at hax
+                        exact False.elim (hab hax)
+                    | inr hb =>
+                        apply hdisj at hb
+                        rw [hax]
+                        exact hb
+                | inr ha =>
+                    cases hb with
+                    | inl hbx =>
+                        apply hdisj at ha
+                        rw [hbx]
+                        apply Disjoint.symm ha
+                    | inr hb =>
+                        apply hRmax.1 a ha b hb hab
+
+            have hmax := hRmax.2 hinsert (by
+                intro y hy
+                exact Set.mem_insert_of_mem x hy
+                )
+
+            have hxR : x ∈ R := by
+                exact Maximal.mem_of_prop_insert hRmax hinsert
+
+            exact hx x hxR (by simp)
 
         refine ⟨R, hcoverage, ?_⟩
         intro r1 hr1 r2 hr2 hmem
@@ -427,7 +473,18 @@ lemma exists_orbit_representatives
 
         exact (ne_self_iff_false r1).mp fun a ↦ hmem hr1_in_orbit
 
-/-  Fifth result. Showing that if a prime does not divide the cardinality of the set X, then
+/-  Fifth result. Showing that the cardinality of X is equal to the sum of the cardinalities
+    of the representative orbits
+-/
+lemma card_X_eq_sum_distinct_orbits
+    {X : Type*} [Finite X]
+    {G : Type*} [Group G] [MulAction G X]
+    (R : Set X) [Fintype R]
+    (hdistinct : OrbitsDisjoint X G R ∧ ∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit G x) :
+    Nat.card X = ∑ r : R, Nat.card (MulAction.orbit G (r : X)) := by
+    sorry
+
+/-  Sixth result. Showing that if a prime does not divide the cardinality of the set X, then
     there exists an orbit that it does not divide the cardinality of.
 -/
 lemma exists_orbit_card_not_dvd
