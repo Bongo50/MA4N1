@@ -1,8 +1,10 @@
 module
 
 public import MA4N1.Defs
+public import Mathlib.Basic.Logic.Lemmas
 public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.Algebra.Group.Hom.Defs
+public import Mathlib.Algebra.Notation.Pi.Defs
 public import Mathlib.GroupTheory.GroupAction.Basic
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -107,7 +109,9 @@ theorem intersection_stabilisers_eq_ker_toPermHom :
     isn't finite. Hence, we have both sides being equal to 0 by definition.
 -/
 omit [Finite X] in
-theorem orbit_stabiliser (x : X) :
+theorem orbit_stabiliser
+    (G : Type*) [Group G] [MulAction G X]
+    (x : X) :
     Nat.card G = Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) := by
     let stab := MulAction.stabilizer G x
     calc
@@ -157,7 +161,7 @@ theorem orbit_eq_or_disjoint
     orbits are either equal or disjoint allows us to deduce this partition property.
 -/
 omit [Finite X] in
-theorem union_orbit_eq_group :
+theorem union_orbit_eq_set :
     (⋃ x : X, MulAction.orbit G x) = Set.univ := by
     ext y
     constructor
@@ -187,7 +191,7 @@ theorem card_orbit_dvd_card_group
         _ ∣ orb.ncard * Nat.card (MulAction.stabilizer G x) := by
             exact Nat.dvd_mul_right orb.ncard (Nat.card (MulAction.stabilizer G x))
         _ = Nat.card G := by
-            exact (orbit_stabiliser x).symm
+            exact (orbit_stabiliser G x).symm
 
 end ActionsAndOrbits
 
@@ -251,8 +255,8 @@ end NumberTheory
 section SylowBasicTheory
 
 /-  This is not stated in the MA3K4 notes, but is a theorem/result we thought would be useful to
-    have anyways. This is stating that |Syl_p(G)| < ∞, which allows us to permit using Nat.card
-    for cardinality results without worrying about the infinite case.
+    have anyways. This is stating that |Syl_p(G)| < ∞, which allows us to use Nat.card for
+    cardinality results without worrying about the infinite case.
 
     We prove this by:
     [x] defining an injection from Syl_p(G) to the powerset of G
@@ -284,14 +288,14 @@ theorem syl_p_G_finite
 
     [x] |X| = |G : P|
     [x] since P is Sylow p-subgroup, p and |X| are coprime
-    [-] choose/enumerate the distinct elements in X, x_1 • P, ⊡, x_n • P
-    [-] show that |X| = ∑ |Orb_H(x_i • P)|
-    [-] deduce via coprime that there must exist one orbit not divisible by p
+    [x] choose/enumerate the distinct elements in X, x_1 • P, ⊡, x_n • P
+    [x] show that |X| = ∑ |Orb_H(x_i • P)|
+    [x] deduce via coprime that there must exist one orbit not divisible by p
 
-    [ ] let Q = Stab_H(x_i • P) = H ∩ x_i • P • x_i⁻¹
-    [ ] show Q is a p-subgroup
-    [ ] show |H : Q| is not divisible by p
-    [ ] deduce that Q is a Sylow p-subgroup of H
+    [x] let Q = Stab_H(x_i • P) = H ∩ x_i • P • x_i⁻¹
+    [x] show Q is a p-subgroup
+    [x] show |H : Q| is not divisible by p
+    [x] deduce that Q is a Sylow p-subgroup of H
 -/
 
 open scoped Pointwise
@@ -320,24 +324,7 @@ lemma mem_conj_iff_fixes_coset
         rw [← mul_assoc, ← mul_assoc]
         simp
 
-/-  Second result. Showing that Stab_H(xP) = H ∩ (x • P • x⁻¹).
--/
-lemma stabiliser_eq_conj
-    {G : Type*} [Finite G] [Group G]
-    (g : G)
-    (H P : Subgroup G) :
-    { h : G | h ∈ H ∧
-        h • (g • (P : Set G)) = g • (P : Set G)
-    } = (H : Set G) ∩ (conj g P) := by
-        ext h
-        simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
-        constructor
-        · exact fun ⟨h1, h2⟩ => by
-            exact And.intro h1 ((mem_conj_iff_fixes_coset h g P).mpr h2)
-        · exact fun ⟨h1, h2⟩ => by
-            exact And.intro h1 ((mem_conj_iff_fixes_coset h g P).mp h2)
-
-/-  Third result. Showing that |X| = |G : P|, which is defined as |G| / |P|.
+/-  Second result. Showing that |X| = |G : P|, which is defined as |G| / |P|.
     Here, I prove that |G| = |X| * |P|, and I will then use this to deduce ¬ p ∣ |X|.
 -/
 lemma card_X_eq_index
@@ -371,9 +358,9 @@ lemma card_X_eq_index
                     have : ↥P = (↑↑P : Subgroup G) := by rfl
                     rw [this, hP]
             _ = Nat.card G := by
-                apply Eq.symm (orbit_stabiliser (P : Set G))
+                apply Eq.symm (orbit_stabiliser G (P : Set G))
 
-/-  Preliminary definition, this will be used to verify whether a subset of X is a set of
+/-  Preliminary definitions, these will be used to verify whether a subset of X is a set of
     representatives for the group action on X.
 -/
 def OrbitsDisjoint
@@ -382,16 +369,19 @@ def OrbitsDisjoint
     (R : Set X) : Prop :=
         ∀ x ∈ R, ∀ y ∈ R, x ≠ y → Disjoint (MulAction.orbit G x) (MulAction.orbit G y)
 
-/-  Fourth result. Showing that for any group action, we can find a set of representatives
+def IsRepresentativeSet
+    (X : Type*)
+    (G : Type*) [Group G] [MulAction G X]
+    (R : Set X) : Prop :=
+        (∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit G x) ∧ OrbitsDisjoint X G R
+
+/-  Third result. Showing that for any group action, we can find a set of representatives
     such that all the orbits under the action are disjoint.
 -/
 lemma exists_orbit_representatives
-    {X : Type*}
-    {G : Type*} [Group G] [MulAction G X] :
-    ∃ R : Set X,
-      (∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit G x) ∧
-      (∀ r₁ ∈ R, ∀ r₂ ∈ R,
-        r₁ ∈ MulAction.orbit G r₂ → r₁ = r₂) := by
+    (X : Type*)
+    (G : Type*) [Group G] [MulAction G X] :
+    ∃ R : Set X, IsRepresentativeSet X G R := by
         classical
 
         let P : Set (Set X) := {R | OrbitsDisjoint X G R}
@@ -407,9 +397,12 @@ lemma exists_orbit_representatives
                 obtain ⟨A, hAc, hxA⟩ := Set.mem_sUnion.mp hx
                 obtain ⟨B, hBc, hyB⟩ := Set.mem_sUnion.mp hy
 
-                rcases htotal.total hAc hBc with hAB | hBA
-                · exact Set.PairwiseDisjoint.disjoint_of_ne (hc hBc) (hAB hxA) hyB hxy
-                · exact Set.PairwiseDisjoint.disjoint_of_ne (hc hAc) hxA (hBA hyB) hxy
+                cases htotal.total hAc hBc with
+                | inl hAB =>
+                    exact Set.PairwiseDisjoint.disjoint_of_ne (hc hBc) (hAB hxA) hyB hxy
+                | inr hBA =>
+                    exact Set.PairwiseDisjoint.disjoint_of_ne (hc hAc) hxA (hBA hyB) hxy
+
             · exact fun s => by
                 intro hs x hx
                 exact Set.mem_sUnion_of_mem hx hs
@@ -468,35 +461,133 @@ lemma exists_orbit_representatives
         refine ⟨R, hcoverage, ?_⟩
         intro r1 hr1 r2 hr2 hmem
         by_contra hne
-        have hd := hRmax.1 r1 hr1 r2 hr2 hne
-        apply Set.disjoint_right.mp hd at hmem
-        have hr1_in_orbit : r1 ∈ MulAction.orbit G r1 := by
-            exact MulAction.orbit_eq_iff.mp rfl
+        have hd := hRmax.1 r1 hr1 r2 hr2 hmem
+        exact (ne_self_iff_false r1).mp fun a ↦ hne hd
 
-        exact (ne_self_iff_false r1).mp fun a ↦ hmem hr1_in_orbit
-
-/-  Fifth result. Showing that the cardinality of X is equal to the sum of the cardinalities
+/-  Fourth result. Showing that the cardinality of X is equal to the sum of the cardinalities
     of the representative orbits
 -/
 lemma card_X_eq_sum_distinct_orbits
     {X : Type*} [Finite X]
     {G : Type*} [Group G] [MulAction G X]
     (R : Set X) [Fintype R]
-    (hdistinct : OrbitsDisjoint X G R ∧ ∀ x : X, ∃ r ∈ R, r ∈ MulAction.orbit G x) :
-    Nat.card X = ∑ r : R, Nat.card (MulAction.orbit G (r : X)) := by
-    sorry
+    (hrepset : IsRepresentativeSet X G R) :
+    Nat.card X =
+      ∑ r : R, Nat.card (MulAction.orbit G (r : X)) := by
+    classical
 
-/-  Sixth result. Showing that if a prime does not divide the cardinality of the set X, then
+    let Y := Σ r : R, ↥(MulAction.orbit G (r : X))
+
+    -- Select a representative for every orbit.
+    have hex (x : X) : ∃ r : R, (r : X) ∈ MulAction.orbit G x := by
+        obtain ⟨r, hrR, hrOrbit⟩ := hrepset.1 x
+        exact ⟨⟨r, hrR⟩, hrOrbit⟩
+
+    let rep : X → R := fun x => Classical.choose (hex x)
+
+    have hrep (x : X) : (rep x : X) ∈ MulAction.orbit G x :=
+        Classical.choose_spec (hex x)
+
+    -- Symmetry of orbit membership.
+    have horbsymm (a b : X) (hab : a ∈ MulAction.orbit G b) : b ∈ MulAction.orbit G a := by
+        rw [MulAction.mem_orbit_iff] at hab
+        obtain ⟨g, hg⟩ := hab
+        refine ⟨g⁻¹, ?_⟩
+        calc
+            g⁻¹ • a = g⁻¹ • (g • b) := by rw [hg]
+        _ = (g⁻¹ * g) • b := by rw [mul_smul]
+        _ = b := by simp
+
+    -- Each orbit has a unique representative in R.
+    have hrep_unique (r : R) (x : X) (hx : x ∈ MulAction.orbit G (r : X)) : rep x = r := by
+        by_contra hne
+
+        have hne' : (rep x : X) ≠ (r : X) := by
+            intro h
+            apply hne
+            exact Subtype.ext h
+
+        have hxrep : x ∈ MulAction.orbit G (rep x : X) :=
+            horbsymm _ _ (hrep x)
+
+        have hd := hrepset.2 (rep x) (rep x).property r r.property hne'
+
+        rw [Set.disjoint_left] at hd
+        exact hd hxrep hx
+
+    -- Forward map.
+    let f : X → Y := fun x =>
+        ⟨rep x, ⟨x, by
+            exact horbsymm _ _ (hrep x)⟩⟩
+
+    -- Inverse map.
+    let g : Y → X := fun y => (y.2 : X)
+
+    have hgf : ∀ x : X, g (f x) = x := by
+        intro x
+        rfl
+
+    -- The other composition.
+    have hfg : ∀ y : Y, f (g y) = y := by
+        intro y
+        obtain ⟨r, x⟩ := y
+
+        have heq : rep (x : X) = r :=
+            hrep_unique r x x.property
+
+        -- The first components agree.
+        -- The second components are heterogeneously equal.
+        refine Sigma.ext heq ?_
+
+        apply (Subtype.heq_iff_coe_eq (fun z => by
+            change z ∈ MulAction.orbit G (rep (x : X) : X) ↔ z ∈ MulAction.orbit G (r : X)
+            rw [heq])).mpr
+        rfl
+
+    -- Construct the equivalence.
+    let e : X ≃ Y :=
+        Equiv.ofBijective f
+        ⟨
+            (fun x₁ x₂ h => by
+                have hh := congrArg g h
+                simpa [hgf] using hh),
+            (fun y => ⟨g y, hfg y⟩)
+        ⟩
+
+    rw [Nat.card_congr e]
+    exact Nat.card_sigma
+
+/-  Fifth result. Showing that if a number does not divide the cardinality of the set X, then
     there exists an orbit that it does not divide the cardinality of.
 -/
 lemma exists_orbit_card_not_dvd
-    {X : Type*} [Finite X]
-    {G : Type*} [Group G] [MulAction G X]
-    {p : ℕ}
-    {hp : p.Prime}
-    (hnotdvdX : ¬ p ∣ Nat.card X) :
-    ∃ x : X, ¬ p ∣ Nat.card (MulAction.orbit G x) := by
-  sorry
+    (X : Type*) [Finite X]
+    (G : Type*) [Group G] [MulAction G X]
+    (n : ℕ)
+    (hnotdvdX : ¬ n ∣ Nat.card X) :
+    ∃ x : X, ¬ n ∣ Nat.card (MulAction.orbit G x) := by
+        obtain ⟨R, hR⟩ := exists_orbit_representatives X G
+
+        have _ : Fintype R := by
+            exact Fintype.ofFinite ↑R
+
+        by_contra
+        push Not at this
+        have hdivR : ∀ r ∈ R, n ∣ Nat.card (MulAction.orbit G r) := by
+            intro r hr
+            apply this
+
+        have hsum : Nat.card X = ∑ r : R, Nat.card (MulAction.orbit G (r : X)) := by
+            apply card_X_eq_sum_distinct_orbits R hR
+
+        have hdivX : n ∣ Nat.card X := by
+            rw [hsum]
+            apply Finset.dvd_sum
+            intro r hr
+            apply this
+
+        exact (iff_false_intro hnotdvdX).mp hdivX
+
 
 /-  This is the proof of the actual proposition.
 -/
@@ -509,7 +600,29 @@ theorem exists_sylow_subgroup_eq_comap_conj
     ∃ g : G, ∃ Q : SylowPSubgroup p hp H,
         (Q : Subgroup H) =
             Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
+
         let X : Set (Set G) := {g • (P : Set G) | g : G}
+        let f : G → Set G := fun g => g • (P : Set G)
+        have _ : Finite X := by exact Finite.Set.finite_replacement f
+
+        let _ : MulAction G X :=
+            {
+                smul := fun g S =>
+                    ⟨g • (S : Set G), by
+                        obtain ⟨g', hg'⟩ := S.property
+                        rw [← hg']
+                        exact ⟨g * g', by simp [mul_smul]⟩⟩
+                one_smul := fun S => by
+                    apply Subtype.ext
+                    change (1 : G) • (S : Set G) = (S : Set G)
+                    simp
+                mul_smul := fun g₁ g₂ S => by
+                    apply Subtype.ext
+                    change (g₁ * g₂) • (S : Set G) =
+                        g₁ • (g₂ • (S : Set G))
+                    simp [mul_smul] }
+
+        let _ : MulAction H X := MulAction.compHom X H.subtype
 
         have hstab : ∀ x : G,
         (MulAction.stabilizer H (x • (P : Set G))).map H.subtype = (H : Set G) ∩ (conj x P) := by
@@ -549,7 +662,144 @@ theorem exists_sylow_subgroup_eq_comap_conj
 
             exact (Nat.pow_succ_factorization_not_dvd hGposcard hp) hdivG
 
-        sorry
+        obtain ⟨x, hx⟩ := exists_orbit_card_not_dvd X H p hnotdvd
+        obtain ⟨g, hg⟩ := x.property
+        use g
+
+        let Q := MulAction.stabilizer H (g • (P : Set G))
+
+        have hQ : Q = Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
+            ext h
+            constructor
+            · exact fun hh => by
+                change h • (g • (P : Set G)) = g • (P : Set G) at hh
+                apply Subgroup.mem_comap.mpr
+                apply (mem_conj_iff_fixes_coset (h : G) g P).mpr
+                exact hh
+            · exact fun hh => by
+                change h • (g • (P : Set G)) = g • (P : Set G)
+                apply Subgroup.mem_comap.mp at hh
+                apply (mem_conj_iff_fixes_coset (h : G) g P).mp
+                exact hh
+
+        have horbstab :
+        Nat.card Q * Nat.card (MulAction.orbit H (g • (P : Set G))) = Nat.card H := by
+            unfold Q
+            rw [mul_comm]
+            exact Eq.symm (orbit_stabiliser H (g • (P : Set G)))
+
+        have hQle : Q ≤ Subgroup.comap H.subtype (conj g (P : Subgroup G)) := by
+            rw [← hQ]
+
+        have hcardQpowp : ∃ n : ℕ, Nat.card Q = p ^ n := by
+            obtain hcardP := P.maximal_pOrder
+            let cardP := maxPDivisor p hp P
+            let n := (Nat.card P).factorization p
+
+            have hP : cardP = p ^ n := by
+                rfl
+
+            have hQdivP : Nat.card Q ∣ Nat.card P := by
+                have hQle' : Q ≤ Subgroup.comap H.subtype (conj g P) := by
+                    rw [hQ]
+
+                have hdiv : Nat.card Q ∣ Nat.card (Subgroup.comap H.subtype (conj g P)) := by
+                    exact Subgroup.card_dvd_of_le hQle'
+
+                have hdiv' :
+                Nat.card (Subgroup.comap H.subtype (conj g P)) ∣ Nat.card (conj g P) := by
+                    exact Subgroup.card_comap_dvd_of_injective (conj g P) H.subtype (
+                        fun x y h => Subtype.ext h
+                        )
+
+                rw [← hQ] at hdiv'
+
+                have hcard : Nat.card (conj g P) = Nat.card P := by
+                    unfold conj
+                    have he := ((MulEquiv.subgroupMap (MulAut.conj g) (↑↑P)).symm)
+                    have he' : ↑(Subgroup.map (MulAut.conj g).toMonoidHom ↑↑P) ≃ ↑(↑↑P) := by
+                        refine
+                            {
+                                toFun := fun x => ⟨he x, ?_⟩
+                                invFun := fun x => ⟨he.symm x, ?_⟩
+                                left_inv := ?_
+                                right_inv := ?_
+                            }
+                        ·   exact (he x).property
+                        ·   exact (he.symm x).property
+                        ·   intro x
+                            apply Subtype.ext
+                            exact congrArg Subtype.val (he.left_inv x)
+                        ·   intro x
+                            apply Subtype.ext
+                            exact congrArg Subtype.val (he.right_inv x)
+                    exact Nat.card_congr he'
+
+                rw [hcard] at hdiv'
+                exact hdiv'
+
+            change Nat.card ↥Q ∣ Nat.card P.carrier at hQdivP
+            rw [hcardP] at hQdivP
+            apply (Nat.dvd_prime_pow hp).mp at hQdivP
+            obtain ⟨k, hk, hkQ⟩ := hQdivP
+            exact ⟨k, hkQ⟩
+
+        have hcardQ : Nat.card Q = maxPDivisor p hp H := by
+            obtain ⟨n, hn⟩ := hcardQpowp
+
+            have hcoercionXorbit : Nat.card ↑(MulAction.orbit (↥H) (↑x : Set G)) =
+                Nat.card ↑(MulAction.orbit (↥H) x) := by
+                apply Nat.card_congr
+                apply Equiv.ofBijective
+                    (fun y : ↑(MulAction.orbit (↥H) (↑x : Set G)) =>
+                        (⟨⟨(y : Set G), by
+                            obtain ⟨h, hh⟩ := MulAction.mem_orbit_iff.mp y.property
+                            rw [← hh]
+                            obtain ⟨g', hg'⟩ := x.property
+                            rw [← hg']
+                            exact ⟨h * g', by
+                                simp [mul_smul]
+                                rfl⟩⟩,
+                            by
+                                obtain ⟨h, hh⟩ := MulAction.mem_orbit_iff.mp y.property
+                                apply MulAction.mem_orbit_iff.mpr
+                                refine ⟨h, ?_⟩
+                                apply Subtype.ext
+                                exact hh⟩ : ↑(MulAction.orbit (↥H) x)))
+                constructor
+                · exact fun a => by
+                    intro b hab
+                    apply Subtype.ext
+                    exact congrArg (fun z => (z.1 : Set G)) hab
+                · exact fun y => by
+                    obtain ⟨h, hh⟩ := MulAction.mem_orbit_iff.mp y.property
+                    refine ⟨⟨h • x, MulAction.mem_orbit _ h⟩, ?_⟩
+                    apply Subtype.ext
+                    exact hh
+
+            have hfactororbit :
+                (Nat.card (MulAction.orbit H (g • (P : Set G)))).factorization p = 0 := by
+                rw [hg, hcoercionXorbit]
+                exact Nat.factorization_eq_zero_of_not_dvd hx
+
+            have hfactorQ : (Nat.card Q).factorization p = n := by
+                rw [hn]
+                exact Nat.factorization_pow_self hp
+
+            rw [hn]
+            change p^n = p^((Nat.card H).factorization p)
+            rw [← horbstab]
+            rw [Nat.factorization_mul]
+            ·   simp only [Finsupp.coe_add, Pi.add_apply]
+                rw [hfactororbit, hfactorQ]
+                rfl
+            ·   exact Nat.ne_of_gt (Nat.card_pos)
+            ·   have _ : Nonempty (MulAction.orbit H (g • (P : Set G))) := by
+                    exact ⟨⟨g • (P : Set G), MulAction.mem_orbit_self _⟩⟩
+                exact Nat.ne_of_gt (Nat.card_pos)
+
+        use SylowPSubgroup.fromSubgroup p hp H Q hcardQ
+        apply hQ
 
 end SylowBasicTheory
 
