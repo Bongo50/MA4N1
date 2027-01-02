@@ -8,6 +8,7 @@ public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+public import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
 # Corollaries
@@ -25,14 +26,58 @@ variable (p : ℕ)
 variable (hp : Nat.Prime p)
 variable (G : Type*) [Finite G] [Group G]
 
-/-  Corollary 3.8 i) in the MA3K4 notes
-    This states that |Syl_p(G)| = |G : N_G(P)|, where P ∈ Syl_p(G).
--/
-theorem card_syl_p_G_equals_index_N_G_P_in_G
-  (P : SylowPSubgroup p hp G)
-  (hP : P ∈ syl p hp G) :
+open scoped Pointwise
+
+-- useful for spotting errors when dealing with both `G` and `ConjAct G`
+set_option linter.tacticCheckInstances true
+
+/-- Corollary 3.8 i) in the MA3K4 notes, stating that `|Syl_p(G)| = |G : N_G(P)|`, where
+    `P ∈ Syl_p(G)`. -/
+theorem card_syl_p_G_equals_index_normalizer_P_in_G
+  (P : SylowPSubgroup p hp G) :
   (syl p hp G).ncard = (Subgroup.normalizer (P : Set G)).index := by
-  sorry
+    -- much of the difficulty in this proof comes from fiddly type issues
+    calc
+      /- handle type difference between `Set (SylowPSubgroup p hp G)` (in theorem statement)
+         and `Set (Subgroup G)`  (required for `syl_eq_orb`) -/
+      _ = (syl p hp G : Set (Subgroup G)).ncard := by
+        refine Eq.symm (Set.ncard_image_of_injective (syl p hp G) ?_)
+        intro X Y h
+        apply SylowPSubgroup.ext
+        exact congrArg (fun S => S.carrier) h
+
+      -- equality between `syl_p G` and `Orb_G P` coming as a corollary of Sylow 2
+      _ = (MulAction.orbit (ConjAct G) (P : Subgroup G)).ncard := by rw [syl_eq_orb G p hp P]
+
+      /- equality between cardinality of orbit and index of stabiliser following from
+         Orbit-Stabiliser Theorem -/
+      _ = (MulAction.stabilizer (ConjAct G) (P : Subgroup G)).index := by
+        exact Nat.card_congr (MulAction.orbitEquivQuotientStabilizer (ConjAct G) (P : Subgroup G))
+
+      /- equality between stabiliser under conjugation action of `G` on its subgroups and normaliser
+         of `P` in `G` by definition of the normaliser, made tricky due to the presence of both `G`
+         and `ConjAct G` which requires careful handling -/
+      _ = (Subgroup.normalizer (((P : Subgroup G).map
+            ConjAct.toConjAct.toMonoidHom : Subgroup (ConjAct G)) : Set (ConjAct G))).index := by
+        refine congrArg (Subgroup.index) ?_
+        ext g
+        rw [/- the first three rewrites form the bulk of this `calc` step, replacing the stabiliser
+               in the context of the action with the normaliser -/
+            MulAction.mem_stabilizer_iff,
+            ← ConjAct.toConjAct_ofConjAct g,
+            Subgroup.conjAct_pointwise_smul_iff,
+
+            ← Subgroup.map_normalizer_eq_of_bijective (P : Subgroup G) ConjAct.toConjAct.bijective,
+            Subgroup.mem_map -- this rewrite can be removed but makes the following `exact` clearer
+        ]
+        exact Iff.symm exists_eq_right
+
+      /- equality of the index of the normaliser as a subgroup of `G` and as a subgroup of
+         `ConjAct G` by isomorphism between them -/
+      _ = _ := by
+        rw [← Subgroup.map_normalizer_eq_of_bijective (P : Subgroup G) ConjAct.toConjAct.bijective]
+        exact Subgroup.index_map_equiv (Subgroup.normalizer ((P : Subgroup G) : Set G))
+          ConjAct.toConjAct
 
 /-  Corollary 3.8 ii) in the MA3K4 notes
     This states that |Syl_p(G)| divides |G| / |G|_p.
